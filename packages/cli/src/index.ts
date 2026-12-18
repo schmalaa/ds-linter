@@ -35,7 +35,7 @@ export interface RunCliOptions {
   cwd?: string;
 }
 
-const CLI_VERSION = '0.0.1';
+const CLI_VERSION = '0.1.0';
 
 const HELP_TEXT = `ds-lint — Agent-Readiness Linter & Eval CLI for Design Systems
 

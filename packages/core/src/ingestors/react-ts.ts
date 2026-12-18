@@ -43,14 +43,42 @@ interface JsDocMetadata {
 interface ComponentCandidate {
   name: string;
   propsTypeNode?: ts.TypeNode;
+  propsFile?: ParsedFile;
   destructuredDefaults: Map<string, string>;
   jsdoc: JsDocMetadata;
   file: ParsedFile;
   isDirectlyExported: boolean;
   inlineSubcomponents: string[];
+  namespaceSubcomponentKeys?: string[];
+}
+
+interface ExtractedAnnotationProps {
+  propsTypeNode: ts.TypeNode;
+  propsFile: ParsedFile;
+  inlineSubcomponents: string[];
+}
+
+interface PendingNamespace {
+  name: string;
+  objectLiteral: ts.ObjectLiteralExpression;
+  jsdoc: JsDocMetadata;
+  isDirectlyExported: boolean;
+}
+
+interface FileScanState {
+  file: ParsedFile;
+  candidatesByLocalName: Map<string, ComponentCandidate>;
+  declarationOrder: string[];
+  nonComponentLocalNames: Set<string>;
+  pendingNamespaces: PendingNamespace[];
+  objectAssignLinks: Map<string, string>;
+  deferredExports: Map<string, string[]>;
+  compoundMap: Map<string, Set<string>>;
 }
 
 const COMPONENT_NAME_REGEX = /^[A-Z][A-Za-z0-9_]*$/;
+const PASCAL_CASE_REGEX = /^[A-Z][A-Za-z0-9]*$/;
+const HAS_LOWERCASE_REGEX = /[a-z]/;
 const EVENT_PROP_NAME_REGEX = /^on[A-Z]/;
 
 const FC_TYPE_NAMES = new Set<string>([
@@ -59,6 +87,25 @@ const FC_TYPE_NAMES = new Set<string>([
   'ForwardRefExoticComponent',
   'NamedExoticComponent',
   'ExoticComponent',
+]);
+
+const REACT_ELEMENT_RETURN_TYPE_NAMES = new Set<string>([
+  'Element',
+  'ReactElement',
+  'ReactNode',
+  'ReactPortal',
+]);
+
+const FACTORY_DESCRIPTOR_SIBLING_KEYS = new Set<string>([
+  'ref',
+  'defaultRef',
+  'defaultComponent',
+  'stylesNames',
+  'vars',
+  'variant',
+  'staticComponents',
+  'ctx',
+  'compound',
 ]);
 
 const DISALLOWED_COMPONENT_RETURN_TYPES = new Set<string>([
@@ -552,20 +599,455 @@ function resolvePropsFromTypeNode(
   return new Map();
 }
 
-function extractPropsTypeFromFcAnnotation(
-  typeNode: ts.TypeNode | undefined,
-): ts.TypeNode | undefined {
-  if (!typeNode) return undefined;
+function isPascalCaseIdentifier(name: string): boolean {
+  return PASCAL_CASE_REGEX.test(name) && HAS_LOWERCASE_REGEX.test(name);
+}
+
+function isCustomComponentWrapperName(name: string): boolean {
+  return COMPONENT_NAME_REGEX.test(name) && name.endsWith('Component');
+}
+
+function isElementTagTypeNode(typeNode: ts.TypeNode): boolean {
   if (ts.isParenthesizedTypeNode(typeNode)) {
-    return extractPropsTypeFromFcAnnotation(typeNode.type);
+    return isElementTagTypeNode(typeNode.type);
+  }
+  if (ts.isLiteralTypeNode(typeNode) && ts.isStringLiteral(typeNode.literal)) {
+    return true;
+  }
+  if (ts.isTypeQueryNode(typeNode)) {
+    return true;
   }
   if (ts.isTypeReferenceNode(typeNode)) {
     const name = getEntityRightmostName(typeNode.typeName);
-    if (FC_TYPE_NAMES.has(name)) {
-      return typeNode.typeArguments?.[0];
+    return name === 'ElementType';
+  }
+  return false;
+}
+
+function findPropertySignatureByName(
+  members: ts.NodeArray<ts.TypeElement>,
+  targetName: string,
+): ts.PropertySignature | undefined {
+  for (const member of members) {
+    if (ts.isPropertySignature(member) && getPropertyNameText(member.name) === targetName) {
+      return member;
     }
   }
   return undefined;
+}
+
+function extractStaticComponentsFromMembers(
+  componentName: string,
+  members: ts.NodeArray<ts.TypeElement>,
+): string[] {
+  const staticMember = findPropertySignatureByName(members, 'staticComponents');
+  if (!staticMember?.type) return [];
+
+  let typeNode: ts.TypeNode = staticMember.type;
+  while (ts.isParenthesizedTypeNode(typeNode)) {
+    typeNode = typeNode.type;
+  }
+  if (!ts.isTypeLiteralNode(typeNode)) return [];
+
+  const subcomponents: string[] = [];
+  for (const member of typeNode.members) {
+    if (!ts.isPropertySignature(member)) continue;
+    const key = getPropertyNameText(member.name);
+    if (key && COMPONENT_NAME_REGEX.test(key) && !IGNORED_STATIC_PROPERTIES.has(key)) {
+      subcomponents.push(`${componentName}.${key}`);
+    }
+  }
+  return subcomponents;
+}
+
+function hasFactorySiblingMember(members: ts.NodeArray<ts.TypeElement>): boolean {
+  for (const member of members) {
+    if (!ts.isPropertySignature(member)) continue;
+    const key = getPropertyNameText(member.name);
+    if (key && FACTORY_DESCRIPTOR_SIBLING_KEYS.has(key)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function unwrapFactoryOrPropsTypeNode(
+  componentName: string,
+  typeNode: ts.TypeNode,
+  file: ParsedFile,
+  registry: TypeRegistry,
+  visited: Set<string>,
+): ExtractedAnnotationProps | undefined {
+  if (ts.isParenthesizedTypeNode(typeNode)) {
+    return unwrapFactoryOrPropsTypeNode(componentName, typeNode.type, file, registry, visited);
+  }
+
+  if (ts.isTypeLiteralNode(typeNode)) {
+    const propsMember = findPropertySignatureByName(typeNode.members, 'props');
+    if (propsMember?.type) {
+      return {
+        propsTypeNode: propsMember.type,
+        propsFile: file,
+        inlineSubcomponents: extractStaticComponentsFromMembers(componentName, typeNode.members),
+      };
+    }
+    return {
+      propsTypeNode: typeNode,
+      propsFile: file,
+      inlineSubcomponents: [],
+    };
+  }
+
+  if (ts.isTypeReferenceNode(typeNode)) {
+    const refName = getEntityRightmostName(typeNode.typeName);
+
+    // `Factory<{ props: ButtonProps; ref: HTMLButtonElement }>` / `PolymorphicFactory<...>`
+    if (
+      refName.endsWith('Factory') &&
+      typeNode.typeArguments &&
+      typeNode.typeArguments.length >= 1
+    ) {
+      const innerArg = typeNode.typeArguments[0];
+      if (innerArg) {
+        return unwrapFactoryOrPropsTypeNode(componentName, innerArg, file, registry, visited);
+      }
+    }
+
+    if (!visited.has(refName)) {
+      const nextVisited = new Set(visited);
+      nextVisited.add(refName);
+      const scopedRegistry: TypeRegistry = { ...registry, currentFile: file };
+
+      const aliasEntry = lookupTypeAlias(refName, scopedRegistry);
+      if (aliasEntry) {
+        let aliasRhs: ts.TypeNode = aliasEntry.decl.type;
+        while (ts.isParenthesizedTypeNode(aliasRhs)) {
+          aliasRhs = aliasRhs.type;
+        }
+        const isFactoryAliasRef =
+          ts.isTypeReferenceNode(aliasRhs) &&
+          getEntityRightmostName(aliasRhs.typeName).endsWith('Factory') &&
+          Boolean(aliasRhs.typeArguments && aliasRhs.typeArguments.length >= 1);
+        const isFactoryAliasLiteral =
+          ts.isTypeLiteralNode(aliasRhs) &&
+          findPropertySignatureByName(aliasRhs.members, 'props')?.type !== undefined &&
+          (refName.endsWith('Factory') || hasFactorySiblingMember(aliasRhs.members));
+
+        if (isFactoryAliasRef || isFactoryAliasLiteral) {
+          return unwrapFactoryOrPropsTypeNode(
+            componentName,
+            aliasRhs,
+            aliasEntry.file,
+            registry,
+            nextVisited,
+          );
+        }
+      }
+
+      const ifaceEntry = lookupInterface(refName, scopedRegistry);
+      if (ifaceEntry) {
+        const propsMember = findPropertySignatureByName(ifaceEntry.decl.members, 'props');
+        if (
+          propsMember?.type &&
+          (refName.endsWith('Factory') || hasFactorySiblingMember(ifaceEntry.decl.members))
+        ) {
+          return {
+            propsTypeNode: propsMember.type,
+            propsFile: ifaceEntry.file,
+            inlineSubcomponents: extractStaticComponentsFromMembers(
+              componentName,
+              ifaceEntry.decl.members,
+            ),
+          };
+        }
+      }
+    }
+
+    return {
+      propsTypeNode: typeNode,
+      propsFile: file,
+      inlineSubcomponents: [],
+    };
+  }
+
+  if (ts.isIntersectionTypeNode(typeNode)) {
+    return {
+      propsTypeNode: typeNode,
+      propsFile: file,
+      inlineSubcomponents: [],
+    };
+  }
+
+  return undefined;
+}
+
+function extractPropsFromComponentAnnotation(
+  componentName: string,
+  typeNode: ts.TypeNode | undefined,
+  file: ParsedFile,
+  registry: TypeRegistry,
+): ExtractedAnnotationProps | undefined {
+  if (!typeNode) return undefined;
+
+  if (ts.isParenthesizedTypeNode(typeNode)) {
+    return extractPropsFromComponentAnnotation(componentName, typeNode.type, file, registry);
+  }
+
+  if (ts.isIntersectionTypeNode(typeNode)) {
+    for (const part of typeNode.types) {
+      const extracted = extractPropsFromComponentAnnotation(componentName, part, file, registry);
+      if (extracted) return extracted;
+    }
+    return undefined;
+  }
+
+  if (ts.isTypeReferenceNode(typeNode)) {
+    const name = getEntityRightmostName(typeNode.typeName);
+    if (FC_TYPE_NAMES.has(name)) {
+      const firstArg = typeNode.typeArguments?.[0];
+      if (!firstArg) return undefined;
+      return {
+        propsTypeNode: firstArg,
+        propsFile: file,
+        inlineSubcomponents: [],
+      };
+    }
+
+    if (
+      isCustomComponentWrapperName(name) &&
+      typeNode.typeArguments &&
+      typeNode.typeArguments.length >= 1
+    ) {
+      const firstArg = typeNode.typeArguments[0];
+      const secondArg = typeNode.typeArguments[1];
+      const targetArg =
+        secondArg && firstArg && isElementTagTypeNode(firstArg) ? secondArg : firstArg;
+      if (!targetArg) return undefined;
+      return unwrapFactoryOrPropsTypeNode(componentName, targetArg, file, registry, new Set());
+    }
+  }
+
+  return undefined;
+}
+
+function containsJsx(node: ts.Node): boolean {
+  if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node)) {
+    return true;
+  }
+  let found = false;
+  const visit = (child: ts.Node): void => {
+    if (found) return;
+    if (ts.isJsxElement(child) || ts.isJsxSelfClosingElement(child) || ts.isJsxFragment(child)) {
+      found = true;
+      return;
+    }
+    ts.forEachChild(child, visit);
+  };
+  ts.forEachChild(node, visit);
+  return found;
+}
+
+function hasReactElementReturnType(returnType: ts.TypeNode | undefined): boolean {
+  if (!returnType) return false;
+  if (ts.isParenthesizedTypeNode(returnType)) {
+    return hasReactElementReturnType(returnType.type);
+  }
+  if (ts.isUnionTypeNode(returnType)) {
+    return returnType.types.some((member) => hasReactElementReturnType(member));
+  }
+  if (ts.isTypeReferenceNode(returnType)) {
+    const name = getEntityRightmostName(returnType.typeName);
+    return REACT_ELEMENT_RETURN_TYPE_NAMES.has(name);
+  }
+  return false;
+}
+
+function extractInlineNamespaceComponent(
+  expr: ts.Expression,
+  componentName: string,
+  file: ParsedFile,
+  registry: TypeRegistry,
+): {
+  isComponent: boolean;
+  propsTypeNode?: ts.TypeNode;
+  propsFile?: ParsedFile;
+  destructuredDefaults: Map<string, string>;
+} {
+  let annotationProps: ExtractedAnnotationProps | undefined;
+  let cursor = expr;
+  while (
+    ts.isParenthesizedExpression(cursor) ||
+    ts.isAsExpression(cursor) ||
+    ts.isSatisfiesExpression(cursor)
+  ) {
+    if ((ts.isAsExpression(cursor) || ts.isSatisfiesExpression(cursor)) && !annotationProps) {
+      annotationProps = extractPropsFromComponentAnnotation(
+        componentName,
+        cursor.type,
+        file,
+        registry,
+      );
+    }
+    cursor = cursor.expression;
+  }
+
+  if (ts.isCallExpression(cursor)) {
+    const calleeName = getCalleeRightmostName(cursor.expression);
+    if (calleeName === 'forwardRef' || calleeName === 'memo') {
+      const initInfo = inspectComponentInitializer(componentName, cursor, file.sourceFile);
+      if (initInfo.isComponent) {
+        return {
+          isComponent: true,
+          propsTypeNode: annotationProps?.propsTypeNode ?? initInfo.propsTypeNode,
+          propsFile: annotationProps?.propsFile ?? file,
+          destructuredDefaults: initInfo.destructuredDefaults,
+        };
+      }
+    }
+  }
+
+  if (ts.isArrowFunction(cursor) || ts.isFunctionExpression(cursor)) {
+    if (isDisallowedReturnType(cursor.type, file.sourceFile)) {
+      return { isComponent: false, destructuredDefaults: new Map() };
+    }
+    if (
+      annotationProps !== undefined ||
+      containsJsx(cursor.body) ||
+      hasReactElementReturnType(cursor.type)
+    ) {
+      const firstParam = cursor.parameters[0];
+      return {
+        isComponent: true,
+        propsTypeNode: annotationProps?.propsTypeNode ?? firstParam?.type,
+        propsFile: annotationProps?.propsFile ?? file,
+        destructuredDefaults: extractDestructuredDefaults(firstParam, file.sourceFile),
+      };
+    }
+  }
+
+  if (annotationProps) {
+    return {
+      isComponent: true,
+      propsTypeNode: annotationProps.propsTypeNode,
+      propsFile: annotationProps.propsFile,
+      destructuredDefaults: new Map(),
+    };
+  }
+
+  return { isComponent: false, destructuredDefaults: new Map() };
+}
+
+interface NamespaceInspectionResult {
+  subcomponentKeys: string[];
+  rootCandidate?: ComponentCandidate;
+  inlineRootInfo?: {
+    propsTypeNode?: ts.TypeNode;
+    propsFile?: ParsedFile;
+    destructuredDefaults: Map<string, string>;
+  };
+}
+
+function inspectNamespaceObjectLiteral(
+  namespaceName: string,
+  objectLiteral: ts.ObjectLiteralExpression,
+  fileState: FileScanState,
+  allExportedCandidatesByName: Map<string, ComponentCandidate>,
+  registry: TypeRegistry,
+): NamespaceInspectionResult | undefined {
+  let confirmedComponentCount = 0;
+  const subcomponentKeys: string[] = [];
+  const seenKeys = new Set<string>();
+  let rootCandidate: ComponentCandidate | undefined;
+  let inlineRootInfo:
+    | {
+        propsTypeNode?: ts.TypeNode;
+        propsFile?: ParsedFile;
+        destructuredDefaults: Map<string, string>;
+      }
+    | undefined;
+
+  const pushKey = (key: string) => {
+    if (!seenKeys.has(key)) {
+      seenKeys.add(key);
+      subcomponentKeys.push(key);
+    }
+  };
+
+  for (const prop of objectLiteral.properties) {
+    let key: string | undefined;
+    let rawValueExpr: ts.Expression | undefined;
+
+    if (ts.isPropertyAssignment(prop)) {
+      key = getPropertyNameText(prop.name);
+      rawValueExpr = prop.initializer;
+    } else if (ts.isShorthandPropertyAssignment(prop)) {
+      key = prop.name.text;
+      rawValueExpr = prop.name;
+    }
+
+    if (!key || !rawValueExpr) continue;
+    if (!COMPONENT_NAME_REGEX.test(key) || IGNORED_STATIC_PROPERTIES.has(key)) continue;
+
+    const unwrapped = unwrapExpression(rawValueExpr);
+
+    if (ts.isIdentifier(unwrapped)) {
+      const target =
+        fileState.candidatesByLocalName.get(unwrapped.text) ??
+        allExportedCandidatesByName.get(unwrapped.text);
+      if (target) {
+        confirmedComponentCount += 1;
+        pushKey(key);
+        if (key === 'Root') {
+          rootCandidate = target;
+        }
+        continue;
+      }
+
+      // Allow external PascalCase imported component identifiers once the namespace is confirmed
+      if (
+        isPascalCaseIdentifier(unwrapped.text) &&
+        !fileState.nonComponentLocalNames.has(unwrapped.text)
+      ) {
+        pushKey(key);
+      }
+      continue;
+    }
+
+    if (ts.isPropertyAccessExpression(unwrapped)) {
+      if (isPascalCaseIdentifier(unwrapped.name.text)) {
+        pushKey(key);
+      }
+      continue;
+    }
+
+    const inlineInfo = extractInlineNamespaceComponent(
+      rawValueExpr,
+      `${namespaceName}.${key}`,
+      fileState.file,
+      registry,
+    );
+    if (inlineInfo.isComponent) {
+      confirmedComponentCount += 1;
+      pushKey(key);
+      if (key === 'Root') {
+        inlineRootInfo = {
+          propsTypeNode: inlineInfo.propsTypeNode,
+          propsFile: inlineInfo.propsFile,
+          destructuredDefaults: inlineInfo.destructuredDefaults,
+        };
+      }
+    }
+  }
+
+  if (confirmedComponentCount === 0) {
+    return undefined;
+  }
+
+  return {
+    subcomponentKeys,
+    rootCandidate,
+    inlineRootInfo,
+  };
 }
 
 interface InitializerExtraction {
@@ -722,7 +1204,10 @@ function buildComponentDefinition(
   registry: TypeRegistry,
   options?: ReactIngestOptions,
 ): ComponentDefinition {
-  const scopedRegistry: TypeRegistry = { ...registry, currentFile: candidate.file };
+  const scopedRegistry: TypeRegistry = {
+    ...registry,
+    currentFile: candidate.propsFile ?? candidate.file,
+  };
   const propMap = resolvePropsFromTypeNode(candidate.propsTypeNode, scopedRegistry, new Set());
 
   const props: PropDefinition[] = [];
@@ -785,13 +1270,31 @@ export function ingestReactTypeScript(
   options?: ReactIngestOptions,
 ): ComponentDefinition[] {
   const { parsedFiles, allInterfaces, allTypeAliases } = parseSourceFiles(sources);
-  const components: ComponentDefinition[] = [];
+  const fileStates: FileScanState[] = [];
 
+  // Pass 1: Scan all files for component candidates, exports, compound assignments, and pending namespaces
   for (const file of parsedFiles) {
     const candidatesByLocalName = new Map<string, ComponentCandidate>();
+    const declarationOrder: string[] = [];
+    const seenOrder = new Set<string>();
+    const nonComponentLocalNames = new Set<string>();
+    const pendingNamespaces: PendingNamespace[] = [];
     const objectAssignLinks = new Map<string, string>();
     const deferredExports = new Map<string, string[]>(); // localName -> exportedNames
     const compoundMap = new Map<string, Set<string>>();
+
+    const baseRegistry: TypeRegistry = {
+      currentFile: file,
+      allInterfaces,
+      allTypeAliases,
+    };
+
+    const recordOrder = (localName: string) => {
+      if (!seenOrder.has(localName)) {
+        seenOrder.add(localName);
+        declarationOrder.push(localName);
+      }
+    };
 
     const addCompound = (parentName: string, subcomponent: string) => {
       let set = compoundMap.get(parentName);
@@ -819,6 +1322,7 @@ export function ingestReactTypeScript(
           !isDisallowedReturnType(stmt.type, file.sourceFile)
         ) {
           const firstParam = stmt.parameters[0];
+          recordOrder(name);
           candidatesByLocalName.set(name, {
             name,
             propsTypeNode: firstParam?.type,
@@ -828,40 +1332,73 @@ export function ingestReactTypeScript(
             isDirectlyExported: hasExportModifier(stmt),
             inlineSubcomponents: [],
           });
+        } else {
+          nonComponentLocalNames.add(name);
         }
         continue;
       }
 
-      // 2. Variable declaration components: FC, forwardRef, memo, arrow/function expr, Object.assign
+      // 2. Variable declaration components: FC, *Component wrappers, forwardRef, memo, arrow/fn, Object.assign, namespace objects
       if (ts.isVariableStatement(stmt)) {
         const isExported = hasExportModifier(stmt);
         for (const decl of stmt.declarationList.declarations) {
           if (!ts.isIdentifier(decl.name)) continue;
           const name = decl.name.text;
-          if (!COMPONENT_NAME_REGEX.test(name)) continue;
+          if (!COMPONENT_NAME_REGEX.test(name)) {
+            nonComponentLocalNames.add(name);
+            continue;
+          }
 
-          const fcPropsType = extractPropsTypeFromFcAnnotation(decl.type);
+          const annotationInfo = extractPropsFromComponentAnnotation(
+            name,
+            decl.type,
+            file,
+            baseRegistry,
+          );
           const initInfo = inspectComponentInitializer(name, decl.initializer, file.sourceFile);
 
-          if (!fcPropsType && !initInfo.isComponent) {
+          if (!annotationInfo && !initInfo.isComponent) {
+            const unwrappedInit = decl.initializer ? unwrapExpression(decl.initializer) : undefined;
+            if (
+              unwrappedInit &&
+              ts.isObjectLiteralExpression(unwrappedInit) &&
+              isPascalCaseIdentifier(name)
+            ) {
+              recordOrder(name);
+              pendingNamespaces.push({
+                name,
+                objectLiteral: unwrappedInit,
+                jsdoc: extractJsDocWithParents(decl),
+                isDirectlyExported: isExported,
+              });
+            } else {
+              nonComponentLocalNames.add(name);
+            }
             continue;
           }
 
           if (initInfo.objectAssignTargetName) {
             objectAssignLinks.set(name, initInfo.objectAssignTargetName);
           }
-          for (const sub of initInfo.inlineSubcomponents) {
+
+          const combinedSubcomponents = [
+            ...(annotationInfo?.inlineSubcomponents ?? []),
+            ...initInfo.inlineSubcomponents,
+          ];
+          for (const sub of combinedSubcomponents) {
             addCompound(name, sub);
           }
 
+          recordOrder(name);
           candidatesByLocalName.set(name, {
             name,
-            propsTypeNode: fcPropsType ?? initInfo.propsTypeNode,
+            propsTypeNode: annotationInfo?.propsTypeNode ?? initInfo.propsTypeNode,
+            propsFile: annotationInfo?.propsFile ?? file,
             destructuredDefaults: initInfo.destructuredDefaults,
             jsdoc: extractJsDocWithParents(decl),
             file,
             isDirectlyExported: isExported,
-            inlineSubcomponents: initInfo.inlineSubcomponents,
+            inlineSubcomponents: combinedSubcomponents,
           });
         }
         continue;
@@ -926,12 +1463,15 @@ export function ingestReactTypeScript(
       }
     }
 
-    // Resolve `Object.assign(DialogRoot, { ... })` links to inherit props/JSDoc from the root candidate
+    // Resolve same-file `Object.assign(DialogRoot, { ... })` links before collecting exported candidates
     for (const [wrapperName, targetName] of objectAssignLinks) {
       const wrapper = candidatesByLocalName.get(wrapperName);
       const target = candidatesByLocalName.get(targetName);
       if (wrapper && target) {
-        if (!wrapper.propsTypeNode) wrapper.propsTypeNode = target.propsTypeNode;
+        if (!wrapper.propsTypeNode) {
+          wrapper.propsTypeNode = target.propsTypeNode;
+          wrapper.propsFile = target.propsFile ?? target.file;
+        }
         if (wrapper.destructuredDefaults.size === 0) {
           wrapper.destructuredDefaults = target.destructuredDefaults;
         }
@@ -944,20 +1484,118 @@ export function ingestReactTypeScript(
       }
     }
 
+    fileStates.push({
+      file,
+      candidatesByLocalName,
+      declarationOrder,
+      nonComponentLocalNames,
+      pendingNamespaces,
+      objectAssignLinks,
+      deferredExports,
+      compoundMap,
+    });
+  }
+
+  // Index exported component candidates across all source files for cross-file namespace resolution
+  const allExportedCandidatesByName = new Map<string, ComponentCandidate>();
+  for (const state of fileStates) {
+    for (const [localName, candidate] of state.candidatesByLocalName) {
+      if (candidate.isDirectlyExported && !allExportedCandidatesByName.has(localName)) {
+        allExportedCandidatesByName.set(localName, candidate);
+      }
+      const deferred = state.deferredExports.get(localName);
+      if (deferred) {
+        for (const expName of deferred) {
+          if (!allExportedCandidatesByName.has(expName)) {
+            allExportedCandidatesByName.set(expName, candidate);
+          }
+        }
+      }
+    }
+  }
+
+  // Pass 2: Resolve cross-file Object.assign links and plain namespace compound object exports
+  for (const state of fileStates) {
     const baseRegistry: TypeRegistry = {
-      currentFile: file,
+      currentFile: state.file,
       allInterfaces,
       allTypeAliases,
     };
 
+    for (const [wrapperName, targetName] of state.objectAssignLinks) {
+      const wrapper = state.candidatesByLocalName.get(wrapperName);
+      if (!wrapper || wrapper.propsTypeNode) continue;
+      const target = allExportedCandidatesByName.get(targetName);
+      if (!target) continue;
+
+      wrapper.propsTypeNode = target.propsTypeNode;
+      wrapper.propsFile = target.propsFile ?? target.file;
+      if (wrapper.destructuredDefaults.size === 0) {
+        wrapper.destructuredDefaults = target.destructuredDefaults;
+      }
+      if (wrapper.jsdoc.description === undefined) {
+        wrapper.jsdoc.description = target.jsdoc.description;
+      }
+      if (wrapper.jsdoc.deprecated === undefined) {
+        wrapper.jsdoc.deprecated = target.jsdoc.deprecated;
+      }
+    }
+
+    for (const pending of state.pendingNamespaces) {
+      const inspection = inspectNamespaceObjectLiteral(
+        pending.name,
+        pending.objectLiteral,
+        state,
+        allExportedCandidatesByName,
+        baseRegistry,
+      );
+      if (!inspection) continue;
+
+      const root = inspection.rootCandidate;
+      const inlineRoot = inspection.inlineRootInfo;
+      const mergedJsDoc: JsDocMetadata = { ...pending.jsdoc };
+      if (mergedJsDoc.description === undefined && root?.jsdoc.description !== undefined) {
+        mergedJsDoc.description = root.jsdoc.description;
+      }
+      if (mergedJsDoc.deprecated === undefined && root?.jsdoc.deprecated !== undefined) {
+        mergedJsDoc.deprecated = root.jsdoc.deprecated;
+      }
+
+      state.candidatesByLocalName.set(pending.name, {
+        name: pending.name,
+        propsTypeNode: root?.propsTypeNode ?? inlineRoot?.propsTypeNode,
+        propsFile: root ? (root.propsFile ?? root.file) : (inlineRoot?.propsFile ?? state.file),
+        destructuredDefaults:
+          root?.destructuredDefaults ?? inlineRoot?.destructuredDefaults ?? new Map(),
+        jsdoc: mergedJsDoc,
+        file: state.file,
+        isDirectlyExported: pending.isDirectlyExported,
+        inlineSubcomponents: [],
+        namespaceSubcomponentKeys: inspection.subcomponentKeys,
+      });
+    }
+  }
+
+  // Pass 3: Emit exported ComponentDefinition[] in deterministic declaration order
+  const components: ComponentDefinition[] = [];
+
+  for (const state of fileStates) {
+    const baseRegistry: TypeRegistry = {
+      currentFile: state.file,
+      allInterfaces,
+      allTypeAliases,
+    };
     const emittedInFile = new Set<string>();
 
-    for (const [localName, candidate] of candidatesByLocalName) {
+    for (const localName of state.declarationOrder) {
+      const candidate = state.candidatesByLocalName.get(localName);
+      if (!candidate) continue;
+
       const exportNames: string[] = [];
       if (candidate.isDirectlyExported) {
         exportNames.push(localName);
       }
-      const deferred = deferredExports.get(localName);
+      const deferred = state.deferredExports.get(localName);
       if (deferred) {
         for (const expName of deferred) {
           if (!exportNames.includes(expName)) {
@@ -971,8 +1609,9 @@ export function ingestReactTypeScript(
         emittedInFile.add(exportName);
 
         const subSet = new Set<string>([
-          ...(compoundMap.get(localName) ?? []),
-          ...(compoundMap.get(exportName) ?? []),
+          ...(candidate.namespaceSubcomponentKeys?.map((key) => `${exportName}.${key}`) ?? []),
+          ...(state.compoundMap.get(localName) ?? []),
+          ...(state.compoundMap.get(exportName) ?? []),
         ]);
 
         components.push(

@@ -1,0 +1,204 @@
+{
+  "schemaVersion": "1.0.0",
+  "readme": "",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "src/elements/acme-button.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "AcmeButton",
+          "tagName": "acme-button",
+          "customElement": true,
+          "description": "Accessible Web Component button supporting semantic variants, scales, and icon slots.",
+          "attributes": [
+            {
+              "name": "variant",
+              "fieldName": "variant",
+              "description": "Visual emphasis of the button.",
+              "type": {
+                "text": "'primary' | 'secondary' | 'danger'"
+              },
+              "default": "'primary'"
+            },
+            {
+              "name": "scale",
+              "fieldName": "scale",
+              "description": "Size scale controlling padding and typography.",
+              "type": {
+                "text": "'sm' | 'md' | 'lg'"
+              },
+              "default": "'md'"
+            },
+            {
+              "name": "disabled",
+              "fieldName": "disabled",
+              "description": "Disables pointer and keyboard interaction.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant",
+              "attribute": "variant",
+              "description": "Visual emphasis of the button.",
+              "type": {
+                "text": "'primary' | 'secondary' | 'danger'"
+              },
+              "default": "'primary'"
+            },
+            {
+              "kind": "field",
+              "name": "scale",
+              "attribute": "scale",
+              "description": "Size scale controlling padding and typography.",
+              "type": {
+                "text": "'sm' | 'md' | 'lg'"
+              },
+              "default": "'md'"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "attribute": "disabled",
+              "description": "Disables pointer and keyboard interaction.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Primary button label content."
+            },
+            {
+              "name": "prefix",
+              "description": "Optional leading icon placed before the label."
+            }
+          ],
+          "events": [
+            {
+              "name": "acme-click",
+              "type": {
+                "text": "CustomEvent<{ variant: string }>"
+              },
+              "description": "Dispatched when an enabled button is activated."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "base",
+              "description": "The inner native button element."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--acme-color-primary",
+              "default": "#2563eb",
+              "description": "Primary action background color."
+            },
+            {
+              "name": "--acme-color-danger",
+              "default": "#dc2626",
+              "description": "Destructive action background color."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "acme-button",
+          "declaration": {
+            "name": "AcmeButton",
+            "module": "src/elements/acme-button.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/elements/acme-badge.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "AcmeBadge",
+          "tagName": "acme-badge",
+          "customElement": true,
+          "description": "Compact status indicator pill for counts, labels, and state tags.",
+          "attributes": [
+            {
+              "name": "tone",
+              "fieldName": "tone",
+              "description": "Semantic color tone of the badge.",
+              "type": {
+                "text": "'neutral' | 'primary' | 'danger'"
+              },
+              "default": "'neutral'"
+            },
+            {
+              "name": "pill",
+              "fieldName": "pill",
+              "description": "Renders the badge with fully rounded pill corners.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "tone",
+              "attribute": "tone",
+              "description": "Semantic color tone of the badge.",
+              "type": {
+                "text": "'neutral' | 'primary' | 'danger'"
+              },
+              "default": "'neutral'"
+            },
+            {
+              "kind": "field",
+              "name": "pill",
+              "attribute": "pill",
+              "description": "Renders the badge with fully rounded pill corners.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Badge label text."
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "base",
+              "description": "The badge wrapper element."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "acme-badge",
+          "declaration": {
+            "name": "AcmeBadge",
+            "module": "src/elements/acme-badge.js"
+          }
+        }
+      ]
+    }
+  ]
+}

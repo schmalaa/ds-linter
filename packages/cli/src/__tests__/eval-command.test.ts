@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { runEvalCommand } from '../commands/eval.js';
 import { runCliAsync } from '../index.js';
 
 const tempDirs: string[] = [];
@@ -214,5 +215,62 @@ describe('Phase 3 ds-lint eval command (scoping, caching, PR comment, regression
     );
     expect(blocking.exitCode).toBe(1);
     expect(blocking.stdout).toContain('Behavioral Eval');
+  });
+
+  it('uploads eval report payload to a dashboard /api/runs endpoint with Bearer auth', async () => {
+    const repo = await createTempRepo('ds-lint-eval-upload-');
+    await mkdir(join(repo, 'src', 'components'), { recursive: true });
+    await writeFile(
+      join(repo, 'package.json'),
+      JSON.stringify({ name: '@acme/upload-ui', version: '1.0.0' }),
+      'utf8',
+    );
+    await writeFile(
+      join(repo, 'src', 'components', 'Button.tsx'),
+      `export interface ButtonProps { variant?: 'primary' | 'danger'; }\nexport function Button(_p: ButtonProps) { return <button />; }\n`,
+      'utf8',
+    );
+    expect((await runCliAsync(['compile'], { cwd: repo })).exitCode).toBe(0);
+
+    let capturedUrl = '';
+    let capturedAuth = '';
+    let capturedBody: Record<string, unknown> | undefined;
+
+    const mockFetch: typeof fetch = async (input, init) => {
+      capturedUrl = String(input);
+      const headers = (init?.headers ?? {}) as Record<string, string>;
+      capturedAuth = headers.authorization ?? '';
+      capturedBody = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
+      return new Response(JSON.stringify({ run: { id: 'run-1' } }), { status: 201 });
+    };
+
+    const res = await runEvalCommand({
+      cwd: repo,
+      mode: 'full',
+      dryRun: true,
+      failOnDrift: true,
+      failOnRegression: false,
+      passThreshold: 90,
+      cacheDir: '.cache-upload',
+      postComment: false,
+      ci: true,
+      uploadUrl: 'http://127.0.0.1:4174',
+      uploadToken: 'secret-token-123',
+      formatJson: true,
+      fetchImpl: mockFetch,
+      env: { GITHUB_REPOSITORY: 'acme/upload-ui', GITHUB_HEAD_REF: 'feat/button' },
+    });
+
+    expect(res.exitCode).toBe(0);
+    expect(capturedUrl).toBe('http://127.0.0.1:4174/api/runs');
+    expect(capturedAuth).toBe('Bearer secret-token-123');
+    expect(capturedBody?.repoId).toBe('acme/upload-ui');
+    expect(capturedBody?.branch).toBe('feat/button');
+    expect(capturedBody?.drift).toBeDefined();
+    expect(capturedBody?.behavioral).toBeDefined();
+
+    const json = JSON.parse(res.stdout) as { upload?: { uploaded: boolean; status: number } };
+    expect(json.upload?.uploaded).toBe(true);
+    expect(json.upload?.status).toBe(201);
   });
 });

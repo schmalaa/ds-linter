@@ -1,0 +1,68 @@
+name: Dogfood DS-Linter Action
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  dogfood:
+    name: Dogfood Composite Action on Acme Design System
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build monorepo
+        run: npm run build
+
+      - name: Run DS-Linter composite action (dry-run)
+        id: ds-lint
+        uses: ./action
+        with:
+          mode: full
+          working-directory: examples/acme-design-system
+          dry-run: 'true'
+          fail-on-drift: 'true'
+          post-comment: 'false'
+
+      - name: Assert 100/100 Agent-Readiness scores
+        env:
+          HEALTH_SCORE: ${{ steps.ds-lint.outputs.health-score }}
+          COMPLIANCE_SCORE: ${{ steps.ds-lint.outputs.compliance-score }}
+          DRIFT_ERRORS: ${{ steps.ds-lint.outputs.drift-errors }}
+          SCOPED_COMPONENTS: ${{ steps.ds-lint.outputs.scoped-components }}
+        run: |
+          set -euo pipefail
+          echo "health-score=${HEALTH_SCORE}"
+          echo "compliance-score=${COMPLIANCE_SCORE}"
+          echo "drift-errors=${DRIFT_ERRORS}"
+          echo "scoped-components=${SCOPED_COMPONENTS}"
+
+          if [ "${HEALTH_SCORE}" != "100" ]; then
+            echo "::error::Expected health-score=100, got '${HEALTH_SCORE}'"
+            exit 1
+          fi
+
+          if [ "${COMPLIANCE_SCORE}" != "100" ]; then
+            echo "::error::Expected compliance-score=100, got '${COMPLIANCE_SCORE}'"
+            exit 1
+          fi
+
+          if [ "${DRIFT_ERRORS}" != "0" ]; then
+            echo "::error::Expected drift-errors=0, got '${DRIFT_ERRORS}'"
+            exit 1
+          fi

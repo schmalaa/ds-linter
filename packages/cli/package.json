@@ -1,7 +1,24 @@
 {
   "name": "@ds-linter/cli",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Open-core CLI for linting design system code-to-context drift and compiling agent instructions.",
+  "license": "MIT",
+  "homepage": "https://github.com/schmalaa/ds-linter#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/schmalaa/ds-linter.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/schmalaa/ds-linter/issues"
+  },
+  "keywords": ["design-systems", "cli", "ai-agents", "agents-md", "linter", "ci"],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "bin": {
     "ds-lint": "./dist/index.js"
@@ -14,13 +31,14 @@
       "default": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": ["dist", "!dist/__tests__"],
   "scripts": {
     "build": "tsc -b",
-    "clean": "tsc -b --clean"
+    "clean": "tsc -b --clean",
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@ds-linter/core": "*",
-    "@ds-linter/eval": "*"
+    "@ds-linter/core": "^0.1.0",
+    "@ds-linter/eval": "^0.1.0"
   }
 }

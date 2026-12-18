@@ -802,6 +802,191 @@ describe('Hardening: Mantine React (.tsx & .d.ts)', () => {
     expect(invalidGrade.metrics.countsByRule.hallucinatedProp).toBe(1);
     expect(invalidGrade.metrics.countsByRule.invalidEnumValue).toBe(1);
   });
+
+  it('extracts Mantine v7 MantineComponent and custom *Component factory wrappers in .d.ts', () => {
+    const mantineFactoryDts = {
+      filePath: 'src/components/Button/Button.d.ts',
+      content: `
+        import type React from 'react';
+
+        export type ButtonVariant = 'filled' | 'light' | 'outline' | 'subtle' | 'transparent';
+        export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+
+        export interface ButtonProps {
+          /** Visual style variant. @default 'filled' */
+          variant?: ButtonVariant;
+          /** Button size scale. @default 'sm' */
+          size?: ButtonSize;
+          /** Required accessible button label. */
+          label: string;
+          /** Disables interaction. */
+          disabled?: boolean;
+          /** Legacy compact prop. @deprecated Use size="xs" instead. */
+          compact?: boolean;
+          /** Fired when the button is clicked. */
+          onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
+        }
+
+        export interface ButtonGroupProps {
+          /** Layout axis for grouped buttons. @default 'horizontal' */
+          orientation?: 'horizontal' | 'vertical';
+        }
+
+        export type ButtonGroupFactory = Factory<{
+          props: ButtonGroupProps;
+          ref: HTMLDivElement;
+        }>;
+
+        /** Grouped button toolbar declared via Mantine Factory alias. */
+        export declare const ButtonGroup: MantineComponent<ButtonGroupFactory>;
+
+        /** Primary Mantine v7 polymorphic button declared via inline factory literal. */
+        export declare const Button: MantineComponent<{
+          props: ButtonProps;
+          ref: HTMLButtonElement;
+          staticComponents: {
+            Group: typeof ButtonGroup;
+          };
+        }>;
+
+        export interface LinkProps {
+          /** Destination URL. */
+          href: string;
+          /** Underline behavior. */
+          underline?: 'always' | 'hover' | 'never';
+        }
+
+        /** Polymorphic anchor component with direct props reference. */
+        export declare const Anchor: PolymorphicComponent<LinkProps>;
+
+        export interface CardProps {
+          /** Elevation preset. */
+          shadow?: 'xs' | 'sm' | 'md' | 'lg';
+          withBorder?: boolean;
+        }
+
+        /** Styled card wrapper with direct props reference. */
+        export declare const Card: StyledComponent<CardProps>;
+
+        export interface IconButtonProps {
+          /** Required accessible label. */
+          'aria-label': string;
+          /** Visual emphasis. */
+          colorScheme?: 'blue' | 'red' | 'gray';
+        }
+
+        /** Two-argument polymorphic ChakraComponent wrapper. */
+        export declare const IconButton: ChakraComponent<'button', IconButtonProps>;
+
+        // Non-component ambient declarations must NOT be extracted
+        export interface ThemeConfig {
+          primaryColor: string;
+        }
+        export declare const DefaultTheme: ThemeConfig;
+        export declare const PrimitiveTag: CustomComponent<string>;
+      `,
+    };
+
+    const components = ingestReactTypeScript([mantineFactoryDts], {
+      importPath: '@mantine/core',
+    });
+
+    expect(components.map((c) => c.name)).toEqual([
+      'ButtonGroup',
+      'Button',
+      'Anchor',
+      'Card',
+      'IconButton',
+    ]);
+
+    const button = components.find((c) => c.name === 'Button');
+    expect(button?.description).toBe(
+      'Primary Mantine v7 polymorphic button declared via inline factory literal.',
+    );
+    expect(button?.importPath).toBe('@mantine/core');
+    expect(button?.subcomponents).toEqual(['Button.Group']);
+    expect(button?.props.map((p) => p.name)).toEqual([
+      'variant',
+      'size',
+      'label',
+      'disabled',
+      'compact',
+      'onClick',
+    ]);
+
+    const variantProp = button?.props.find((p) => p.name === 'variant');
+    expect(variantProp?.type).toEqual({
+      kind: 'enum',
+      raw: "'filled' | 'light' | 'outline' | 'subtle' | 'transparent'",
+      values: ['filled', 'light', 'outline', 'subtle', 'transparent'],
+    });
+    expect(variantProp?.defaultValue).toBe("'filled'");
+    expect(variantProp?.required).toBe(false);
+
+    const labelProp = button?.props.find((p) => p.name === 'label');
+    expect(labelProp?.required).toBe(true);
+    expect(labelProp?.type.kind).toBe('string');
+    expect(labelProp?.description).toBe('Required accessible button label.');
+
+    const compactProp = button?.props.find((p) => p.name === 'compact');
+    expect(compactProp?.deprecated).toBe('Use size="xs" instead.');
+    expect(button?.events.map((e) => e.name)).toEqual(['onClick']);
+
+    // Factory<...> type alias unwrapping
+    const buttonGroup = components.find((c) => c.name === 'ButtonGroup');
+    expect(buttonGroup?.description).toBe(
+      'Grouped button toolbar declared via Mantine Factory alias.',
+    );
+    expect(buttonGroup?.props.find((p) => p.name === 'orientation')?.type.values).toEqual([
+      'horizontal',
+      'vertical',
+    ]);
+
+    // Direct Props type references on PolymorphicComponent, StyledComponent, and two-arg ChakraComponent
+    const anchor = components.find((c) => c.name === 'Anchor');
+    expect(anchor?.props.find((p) => p.name === 'href')?.required).toBe(true);
+    expect(anchor?.props.find((p) => p.name === 'underline')?.type.values).toEqual([
+      'always',
+      'hover',
+      'never',
+    ]);
+
+    const card = components.find((c) => c.name === 'Card');
+    expect(card?.props.find((p) => p.name === 'shadow')?.type.values).toEqual([
+      'xs',
+      'sm',
+      'md',
+      'lg',
+    ]);
+
+    const iconButton = components.find((c) => c.name === 'IconButton');
+    expect(iconButton?.props.find((p) => p.name === 'aria-label')?.required).toBe(true);
+    expect(iconButton?.props.find((p) => p.name === 'colorScheme')?.type.values).toEqual([
+      'blue',
+      'red',
+      'gray',
+    ]);
+
+    // Deterministic grading against the ingested Mantine v7 contract
+    const contract = ingestReactContract([mantineFactoryDts], {
+      name: 'Mantine',
+      version: '7.15.0',
+      packageName: '@mantine/core',
+      framework: 'react',
+    });
+
+    const grade = evaluateDeterministicRules({
+      contract,
+      componentUsages: [
+        {
+          componentName: 'Button',
+          props: [{ name: 'variant', literalValue: 'ghost' }],
+        },
+      ],
+    });
+    expect(grade.metrics.countsByRule.invalidEnumValue).toBe(1);
+    expect(grade.metrics.countsByRule.missingRequiredProp).toBe(1);
+  });
 });
 
 describe('Hardening: Chakra UI / Radix React compound components (.tsx)', () => {
@@ -986,6 +1171,182 @@ describe('Hardening: Chakra UI / Radix React compound components (.tsx)', () => 
       ],
     });
     expect(validUsage.diagnostics).toHaveLength(0);
+  });
+
+  it('extracts Radix / Chakra v3 plain namespace object compound exports without false positives on config objects', () => {
+    const drawerPartsTsx = {
+      filePath: 'src/components/DrawerParts.tsx',
+      content: `
+        import React from 'react';
+
+        export interface DrawerRootProps {
+          /** Whether the drawer is open. */
+          open: boolean;
+          /** Slide-in edge. @default 'right' */
+          placement?: 'left' | 'right' | 'top' | 'bottom';
+        }
+
+        /** Slide-over drawer root container. */
+        export function DrawerRoot({ open, placement = 'right' }: DrawerRootProps) {
+          return open ? <aside data-placement={placement} /> : null;
+        }
+
+        export const DrawerTrigger = () => <button type="button">Open</button>;
+      `,
+    };
+
+    const radixNamespaceTsx = {
+      filePath: 'src/components/Dialog.tsx',
+      content: `
+        import React, { forwardRef, type PropsWithChildren } from 'react';
+        import { DrawerRoot, DrawerTrigger } from './DrawerParts';
+
+        export interface DialogRootProps {
+          /** Controlled open state. */
+          open: boolean;
+          /** Callback fired when open state changes. */
+          onOpenChange: (open: boolean) => void;
+          /** Dialog width preset. @default 'md' */
+          size?: 'sm' | 'md' | 'lg';
+        }
+
+        export interface DialogContentProps {
+          /** Render inside a portal. */
+          portalled?: boolean;
+        }
+
+        /** Internal dialog root component. */
+        function DialogRoot({
+          open,
+          size = 'md',
+          children,
+        }: PropsWithChildren<DialogRootProps>) {
+          return open ? <div role="dialog" data-size={size}>{children}</div> : null;
+        }
+
+        const DialogTrigger = () => <button type="button">Open dialog</button>;
+        const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
+          ({ portalled = true }, ref) => <div ref={ref} data-portalled={portalled} />,
+        );
+
+        /** Radix / Chakra v3 style plain namespace compound export. */
+        export const Dialog = {
+          Root: DialogRoot,
+          Trigger: DialogTrigger,
+          Content: DialogContent,
+          displayName: 'Dialog',
+        };
+
+        /** Cross-file namespace object export referencing exported parts from another module. */
+        export const Drawer = {
+          Root: DrawerRoot,
+          Trigger: DrawerTrigger,
+        };
+
+        /** Inline JSX component functions inside a namespace object. */
+        export const Tooltip = {
+          Root: ({ delay = 200 }: { delay?: number; placement?: 'top' | 'bottom' }) => (
+            <div data-delay={delay} />
+          ),
+          Trigger: () => <button type="button" />,
+        };
+
+        // Plain constant, theme, and utility objects MUST NEVER be ingested as components
+        export const COLORS = {
+          primary: '#fff',
+          secondary: '#000',
+        };
+
+        export const Theme = {
+          primary: '#fff',
+          secondary: '#000',
+          spacing: { sm: 4, md: 8 },
+        };
+
+        export const Palette = {
+          Primary: '#0969da',
+          Danger: '#d73a49',
+        } as const;
+
+        export const Breakpoints = {
+          Sm: 640,
+          Md: 768,
+          Lg: 1024,
+        };
+
+        export const Formatters = {
+          Currency: (amount: number): string => String(amount),
+          Upper: (value: string) => value.toUpperCase(),
+        };
+      `,
+    };
+
+    const components = ingestReactTypeScript([drawerPartsTsx, radixNamespaceTsx], {
+      importPath: '@radix-ui/themes',
+    });
+
+    const names = components.map((c) => c.name);
+    expect(names).toEqual(['DrawerRoot', 'DrawerTrigger', 'Dialog', 'Drawer', 'Tooltip']);
+    expect(names).not.toContain('COLORS');
+    expect(names).not.toContain('Theme');
+    expect(names).not.toContain('Palette');
+    expect(names).not.toContain('Breakpoints');
+    expect(names).not.toContain('Formatters');
+    expect(names).not.toContain('DialogRoot');
+    expect(names).not.toContain('DialogTrigger');
+    expect(names).not.toContain('DialogContent');
+
+    const dialog = components.find((c) => c.name === 'Dialog');
+    expect(dialog?.description).toBe('Radix / Chakra v3 style plain namespace compound export.');
+    expect(dialog?.subcomponents).toEqual(['Dialog.Root', 'Dialog.Trigger', 'Dialog.Content']);
+    expect(dialog?.props.map((p) => p.name)).toEqual(['open', 'onOpenChange', 'size']);
+    expect(dialog?.props.find((p) => p.name === 'open')?.required).toBe(true);
+    expect(dialog?.props.find((p) => p.name === 'onOpenChange')?.required).toBe(true);
+    expect(dialog?.props.find((p) => p.name === 'size')?.type.values).toEqual(['sm', 'md', 'lg']);
+    expect(dialog?.props.find((p) => p.name === 'size')?.defaultValue).toBe("'md'");
+    expect(dialog?.events.map((e) => e.name)).toEqual(['onOpenChange']);
+
+    const drawer = components.find((c) => c.name === 'Drawer');
+    expect(drawer?.subcomponents).toEqual(['Drawer.Root', 'Drawer.Trigger']);
+    expect(drawer?.props.find((p) => p.name === 'open')?.required).toBe(true);
+    expect(drawer?.props.find((p) => p.name === 'placement')?.type.values).toEqual([
+      'left',
+      'right',
+      'top',
+      'bottom',
+    ]);
+    expect(drawer?.props.find((p) => p.name === 'placement')?.defaultValue).toBe("'right'");
+
+    const tooltip = components.find((c) => c.name === 'Tooltip');
+    expect(tooltip?.subcomponents).toEqual(['Tooltip.Root', 'Tooltip.Trigger']);
+    expect(tooltip?.props.find((p) => p.name === 'delay')?.defaultValue).toBe('200');
+    expect(tooltip?.props.find((p) => p.name === 'placement')?.type.values).toEqual([
+      'top',
+      'bottom',
+    ]);
+
+    // Deterministic grading validates required props & enums on the namespace compound component
+    const contract = ingestReactContract([drawerPartsTsx, radixNamespaceTsx], {
+      name: 'Radix Themes',
+      version: '3.1.0',
+      packageName: '@radix-ui/themes',
+      framework: 'react',
+    });
+
+    const invalidGrade = evaluateDeterministicRules({
+      contract,
+      componentUsages: [
+        {
+          componentName: 'Dialog',
+          props: [
+            { name: 'open', literalValue: true },
+            { name: 'size', literalValue: 'xl' },
+          ],
+        },
+      ],
+    });
+    expect(invalidGrade.metrics.countsByRule.missingRequiredProp).toBe(1);
+    expect(invalidGrade.metrics.countsByRule.invalidEnumValue).toBe(1);
   });
 });
 

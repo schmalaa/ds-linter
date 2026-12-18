@@ -1,0 +1,26 @@
+{
+  "designSystem": {
+    "name": "@acme/design-system",
+    "version": "1.0.0",
+    "packageName": "@acme/design-system",
+    "framework": "mixed"
+  },
+  "sources": {
+    "customElementsManifest": ["custom-elements.json"],
+    "react": ["src/components/Button.tsx"],
+    "dtcgTokens": [],
+    "cssTokens": ["styles/tokens.css"]
+  },
+  "context": {
+    "files": ["AGENTS.md"],
+    "tokenBudget": {
+      "softLimit": 2000,
+      "hardLimit": 4000
+    }
+  },
+  "compile": {
+    "output": "AGENTS.md",
+    "includeTokens": true,
+    "includeCssParts": true
+  }
+}

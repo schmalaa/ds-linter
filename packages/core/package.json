@@ -1,7 +1,31 @@
 {
   "name": "@ds-linter/core",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Canonical ComponentContract schema, static drift lint rules, and Agent-Readiness scoring engine.",
+  "license": "MIT",
+  "homepage": "https://github.com/schmalaa/ds-linter#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/schmalaa/ds-linter.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/schmalaa/ds-linter/issues"
+  },
+  "keywords": [
+    "design-systems",
+    "ai-agents",
+    "agents-md",
+    "linter",
+    "custom-elements-manifest",
+    "design-tokens"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -11,10 +35,11 @@
       "default": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": ["dist", "!dist/__tests__"],
   "scripts": {
     "build": "tsc -b",
-    "clean": "tsc -b --clean"
+    "clean": "tsc -b --clean",
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
     "postcss": "^8.5.3",

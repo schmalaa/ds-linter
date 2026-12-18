@@ -1,0 +1,12 @@
+{
+  "name": "@acme/design-system",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Runnable mixed React + Web Components starter design system for dogfooding ds-linter.",
+  "scripts": {
+    "ds:check": "node ../../packages/cli/dist/index.js check --strict",
+    "ds:compile": "node ../../packages/cli/dist/index.js compile",
+    "ds:eval": "node ../../packages/cli/dist/index.js eval --dry-run --mode full"
+  }
+}
