@@ -54,6 +54,14 @@ inputs:
     description: 'NPM package specifier used with npx when no local ds-lint binary is present.'
     required: false
     default: '@ds-linter/cli'
+  upload-url:
+    description: 'Optional ds-linter dashboard URL (e.g. https://dashboard.example.com) to upload evaluation runs.'
+    required: false
+    default: ''
+  upload-token:
+    description: 'Optional Bearer API token for authenticating dashboard uploads (passed securely via DS_LINT_DASHBOARD_TOKEN).'
+    required: false
+    default: ''
 
 outputs:
   health-score:
@@ -111,6 +119,8 @@ runs:
         INPUT_CACHE_DIR: ${{ inputs.cache-dir }}
         INPUT_POST_COMMENT: ${{ inputs.post-comment }}
         INPUT_CLI_PACKAGE: ${{ inputs.cli-package }}
+        INPUT_UPLOAD_URL: ${{ inputs.upload-url }}
+        DS_LINT_DASHBOARD_TOKEN: ${{ inputs.upload-token }}
       run: |
         set -euo pipefail
 
@@ -119,11 +129,14 @@ runs:
         SUMMARY_PATH="${TEMP_DIR}/ds-lint-eval-summary.md"
 
         CLI_CMD=()
-        LOCAL_MONOREPO_BIN="${ACTION_PATH}/../packages/cli/dist/index.js"
+        LOCAL_MONOREPO_BIN="${ACTION_PATH}/../packages/cli/dist/bin.js"
+        LOCAL_MONOREPO_INDEX="${ACTION_PATH}/../packages/cli/dist/index.js"
         CONSUMER_LOCAL_BIN="${INPUT_WORKING_DIRECTORY}/node_modules/.bin/ds-lint"
 
         if [ -f "$LOCAL_MONOREPO_BIN" ]; then
           CLI_CMD=(node "$LOCAL_MONOREPO_BIN")
+        elif [ -f "$LOCAL_MONOREPO_INDEX" ]; then
+          CLI_CMD=(node "$LOCAL_MONOREPO_INDEX")
         elif [ -x "$CONSUMER_LOCAL_BIN" ]; then
           CLI_CMD=("$CONSUMER_LOCAL_BIN")
         else
@@ -169,6 +182,10 @@ runs:
           ARGS+=(--post-comment)
         else
           ARGS+=(--no-post-comment)
+        fi
+
+        if [ -n "$INPUT_UPLOAD_URL" ]; then
+          ARGS+=(--upload-url "$INPUT_UPLOAD_URL")
         fi
 
         set +e

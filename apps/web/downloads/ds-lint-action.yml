@@ -33,6 +33,9 @@ jobs:
           fail-on-drift: 'true'
           fail-on-regression: 'false'
           post-comment: 'true'
+          # Optional: upload historical scores to your ds-linter dashboard
+          # upload-url: 'https://your-dashboard.vercel.app'
+          # upload-token: ${{ secrets.DS_LINT_DASHBOARD_TOKEN }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

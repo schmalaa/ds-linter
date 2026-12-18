@@ -53,9 +53,9 @@ jobs:
 
       - name: Run DS-Linter Agent-Readiness Gate
         id: ds-lint
-        uses: ds-linter/ds-linter/action@v1
+        uses: schmalaa/ds-linter/action@v1
         env:
-          # Bring Your Own Key (BYOK) — configure any subset of providers
+          # Bring Your Own Key (BYOK): configure any subset of providers
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -67,6 +67,9 @@ jobs:
           cache-dir: '.ds-lint-cache'
           post-comment: 'true'
           github-token: ${{ secrets.GITHUB_TOKEN }}
+          # Optional: upload historical runs to your ds-linter dashboard
+          # upload-url: 'https://your-dashboard.vercel.app'
+          # upload-token: ${{ secrets.DS_LINT_DASHBOARD_TOKEN }}
 
       - name: Print Gate Summary
         if: always()
@@ -85,7 +88,7 @@ To enforce deterministic static drift checks (`drift/hallucination-trap`, `drift
 
 ```yaml
 - name: Run DS-Linter (Dry Run)
-  uses: ds-linter/ds-linter/action@v1
+  uses: schmalaa/ds-linter/action@v1
   with:
     dry-run: 'true'
     fail-on-drift: 'true'
@@ -111,6 +114,8 @@ To enforce deterministic static drift checks (`drift/hallucination-trap`, `drift
 | `post-comment` | `'true'` | Upserts a sticky PR comment (`<!-- ds-lint:pr-report -->`) with full results and suggested `AGENTS.md` patch. |
 | `github-token` | `${{ github.token }}` | GitHub token used for PR comment upsertion (requires `pull-requests: write`). |
 | `cli-package` | `'@ds-linter/cli'` | NPM package specifier executed via `npx` when no local `ds-lint` binary is installed. |
+| `upload-url` | `''` | Optional dashboard URL to upload evaluation runs (`POST /api/runs`). |
+| `upload-token` | `''` | Optional Bearer token for authenticating dashboard uploads (passed via `DS_LINT_DASHBOARD_TOKEN`). |
 
 ---
 
