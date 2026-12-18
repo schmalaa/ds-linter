@@ -415,6 +415,53 @@ describe('BYOK frontier model providers', () => {
     ).rejects.toThrow(/OpenAI API error \(401 Unauthorized\)/);
   });
 
+  it('OpenAIEvalProvider supports local/custom OPENAI_BASE_URL (e.g. Ollama/Qwen) without an API key', async () => {
+    const captured: Array<{ url: string; headers: Record<string, string>; model: string }> = [];
+    const mockFetch: FetchLike = async (input, init) => {
+      const body = JSON.parse(String(init?.body ?? '{}')) as { model: string };
+      captured.push({
+        url: String(input),
+        headers: (init?.headers ?? {}) as Record<string, string>,
+        model: body.model,
+      });
+      return new Response(
+        JSON.stringify({
+          choices: [{ message: { content: '<Button variant="primary">Run</Button>' } }],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
+    };
+
+    const providers = createEvalProvidersFromEnv({
+      env: {
+        OPENAI_BASE_URL: 'http://localhost:11434/v1/',
+        OPENAI_MODEL: 'qwen2.5-coder:14b',
+      },
+      fetchImpl: mockFetch,
+    });
+
+    expect(providers).toHaveLength(1);
+    const localProvider = providers[0];
+    expect(localProvider?.id).toBe('openai-compatible:qwen2.5-coder:14b');
+
+    const contract = createReactContract();
+    const task = SAMPLE_TASKS[0];
+    if (!localProvider || !task) throw new Error('Expected provider and task');
+
+    const output = await localProvider.generate({
+      systemPrompt: 'Use Acme UI',
+      userPrompt: 'Render CTA',
+      task,
+      contract,
+    });
+
+    expect(output).toContain('<Button variant="primary">Run</Button>');
+    expect(captured).toHaveLength(1);
+    expect(captured[0]?.url).toBe('http://localhost:11434/v1/chat/completions');
+    expect(captured[0]?.headers.authorization).toBeUndefined();
+    expect(captured[0]?.model).toBe('qwen2.5-coder:14b');
+  });
+
   it('createEvalProvidersFromEnv handles dryRun and BYOK env keys cleanly', () => {
     const dryRunProviders = createEvalProvidersFromEnv({
       dryRun: true,

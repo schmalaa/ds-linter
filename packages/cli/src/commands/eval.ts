@@ -163,7 +163,7 @@ export async function runEvalCommand(options: EvalCommandOptions): Promise<Comma
     behavioralSkippedReason = 'No target components found in ComponentContract to evaluate.';
   } else if (providers.length === 0) {
     behavioralSkippedReason =
-      'No model API keys configured (ANTHROPIC_API_KEY, GEMINI_API_KEY, OPENAI_API_KEY). Pass --dry-run for offline evaluation.';
+      'No model providers configured (set ANTHROPIC_API_KEY, GEMINI_API_KEY, OPENAI_API_KEY, or OPENAI_BASE_URL). Pass --dry-run for offline evaluation.';
   } else {
     const resolvedCacheDir = resolve(options.cwd, options.cacheDir);
     const cache = new FileEvalCache(resolvedCacheDir);
@@ -192,6 +192,8 @@ export async function runEvalCommand(options: EvalCommandOptions): Promise<Comma
     driftDiagnostics: drift.diagnostics,
     behavioralDiagnostics,
     targetFile: targetContextFile,
+    includeTokens: project.config.compile.includeTokens,
+    includeCssParts: project.config.compile.includeCssParts,
   });
 
   // 5. Render Sticky PR Comment / Step Summary Markdown

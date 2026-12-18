@@ -23,6 +23,8 @@ export interface GenerateAgentsPatchInput {
   behavioralDiagnostics?: readonly Diagnostic[];
   driftDiagnostics?: readonly Diagnostic[];
   targetFile?: string;
+  includeTokens?: boolean;
+  includeCssParts?: boolean;
 }
 
 const PROP_SYNONYM_CANDIDATES: Record<string, readonly string[]> = {
@@ -592,7 +594,8 @@ export function generateAgentsPatch(input: GenerateAgentsPatchInput): SuggestedA
   const hasBloatWarning = driftDiagnostics.some((d) => d.ruleId === 'drift/context-bloat');
 
   const compiledBase = compileContractToMarkdown(contract, {
-    includeTokens: true,
+    includeTokens: input.includeTokens ?? true,
+    includeCssParts: input.includeCssParts ?? false,
     ...(hasBloatWarning ? { maxTokensPerCategory: 10 } : {}),
   });
 

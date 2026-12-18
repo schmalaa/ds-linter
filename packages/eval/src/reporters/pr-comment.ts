@@ -350,7 +350,7 @@ export function renderPrCommentMarkdown(input: PrCommentReportInput): string {
     if (patch.guardrailNotes && patch.guardrailNotes.length > 0) {
       patchParts.push('**Guardrail Notes:**');
       for (const note of patch.guardrailNotes) {
-        patchParts.push(`- ${note}`);
+        patchParts.push(note.startsWith('- ') ? note : `- ${note}`);
       }
       patchParts.push('');
     }

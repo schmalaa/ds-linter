@@ -205,44 +205,78 @@ export class GeminiEvalProvider implements EvalModelProvider {
 }
 
 export interface OpenAIEvalProviderOptions {
-  apiKey: string;
+  /** Required for api.openai.com; optional for local/internal OpenAI-compatible endpoints (`baseUrl` / `endpoint`). */
+  apiKey?: string;
   model?: string;
+  /** Base URL for OpenAI-compatible servers (e.g. `http://localhost:11434/v1` for Ollama/Qwen or an internal gateway). */
+  baseUrl?: string;
   endpoint?: string;
   maxTokens?: number;
   fetchImpl?: FetchLike;
 }
 
+const DEFAULT_OPENAI_ENDPOINT = 'https://api.openai.com/v1/chat/completions';
+
+export function resolveOpenAIChatEndpoint(options: {
+  baseUrl?: string;
+  endpoint?: string;
+}): string {
+  const explicitEndpoint = options.endpoint?.trim();
+  if (explicitEndpoint) {
+    return explicitEndpoint;
+  }
+  const base = options.baseUrl?.trim();
+  if (!base) {
+    return DEFAULT_OPENAI_ENDPOINT;
+  }
+  const normalized = base.replace(/\/+$/, '');
+  return normalized.endsWith('/chat/completions') ? normalized : `${normalized}/chat/completions`;
+}
+
 /**
  * Zero-dependency OpenAI Chat Completions API adapter using Node 22 built-in `fetch`.
+ * Supports official OpenAI (`OPENAI_API_KEY`) as well as local/Enterprise OpenAI-compatible
+ * endpoints (`OPENAI_BASE_URL`, e.g. Ollama, LM Studio, vLLM, Azure/internal gateways).
  */
 export class OpenAIEvalProvider implements EvalModelProvider {
   readonly id: string;
   readonly provider = 'openai' as const;
   readonly model: string;
-  private readonly apiKey: string;
+  private readonly apiKey?: string;
   private readonly endpoint: string;
   private readonly maxTokens: number;
   private readonly fetchImpl: FetchLike;
 
   constructor(options: OpenAIEvalProviderOptions) {
-    if (!options.apiKey.trim()) {
-      throw new Error('OpenAIEvalProvider requires a non-empty OPENAI_API_KEY.');
+    const hasCustomUrl = Boolean(options.baseUrl?.trim() || options.endpoint?.trim());
+    const trimmedKey = options.apiKey?.trim();
+    if (!trimmedKey && !hasCustomUrl) {
+      throw new Error(
+        'OpenAIEvalProvider requires a non-empty OPENAI_API_KEY (or a custom OPENAI_BASE_URL).',
+      );
     }
-    this.apiKey = options.apiKey.trim();
+    this.apiKey = trimmedKey || undefined;
     this.model = options.model ?? 'gpt-4o';
-    this.id = `openai:${this.model}`;
-    this.endpoint = options.endpoint ?? 'https://api.openai.com/v1/chat/completions';
+    this.endpoint = resolveOpenAIChatEndpoint({
+      baseUrl: options.baseUrl,
+      endpoint: options.endpoint,
+    });
+    this.id = hasCustomUrl ? `openai-compatible:${this.model}` : `openai:${this.model}`;
     this.maxTokens = options.maxTokens ?? 2048;
     this.fetchImpl = options.fetchImpl ?? globalThis.fetch;
   }
 
   async generate(params: EvalProviderGenerateParams): Promise<string> {
+    const headers: Record<string, string> = {
+      'content-type': 'application/json',
+    };
+    if (this.apiKey) {
+      headers.authorization = `Bearer ${this.apiKey}`;
+    }
+
     const response = await this.fetchImpl(this.endpoint, {
       method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        authorization: `Bearer ${this.apiKey}`,
-      },
+      headers,
       body: JSON.stringify({
         model: this.model,
         temperature: 0,
@@ -732,10 +766,12 @@ export function createEvalProvidersFromEnv(
   }
 
   const openaiKey = env.OPENAI_API_KEY?.trim();
-  if (openaiKey) {
+  const openaiBaseUrl = env.OPENAI_BASE_URL?.trim();
+  if (openaiKey || openaiBaseUrl) {
     providers.push(
       new OpenAIEvalProvider({
-        apiKey: openaiKey,
+        apiKey: openaiKey || undefined,
+        baseUrl: openaiBaseUrl || undefined,
         model: env.OPENAI_MODEL?.trim() || undefined,
         fetchImpl: options?.fetchImpl,
       }),
