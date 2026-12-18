@@ -28,7 +28,7 @@ When a PR touches a component, ds-linter asks AI models to build UI with it, the
 
 ## Results so far
 
-We asked two AI models (`gemini-3.8-flash` and `qwen3:14b`) to build five common UI screens (a data table, a form, a delete modal, a filter toolbar, and a settings panel) using four popular open-source design systems. A screen passes when it scores 90/100 or higher on our automated checks.
+We asked two AI models (`gemini-3.8-flash` and `qwen3:14b`) to build five common UI screens (a data table, a form, a delete modal, a filter toolbar, and a settings panel) using four popular open-source design systems. A screen passes our quality bar if it compiles cleanly and scores 90/100+ across three automated checks: real component APIs (60%), clean compilation (20%), and design tokens instead of hardcoded CSS (20%).
 
 - **Before `ds-linter` (normal docs):** Only **68% of screens** passed overall (**65%** on Gemini).
 - **After `ds-lint compile` (auto-synced docs from real code):** Passing screens jumped to **78% overall** and **85% on Gemini**.

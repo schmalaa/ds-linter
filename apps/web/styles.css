@@ -76,7 +76,7 @@ code {
 }
 
 .header-inner {
-  height: 64px;
+  min-height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -90,6 +90,8 @@ code {
   font-weight: 700;
   font-size: 1rem;
   letter-spacing: -0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .brand-mark {
@@ -98,6 +100,7 @@ code {
   justify-content: center;
   width: 30px;
   height: 30px;
+  flex-shrink: 0;
   border-radius: 8px;
   background: var(--surface);
   border: 1px solid var(--border-strong);
@@ -106,9 +109,13 @@ code {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 28px;
   font-size: 0.9rem;
   color: var(--text-muted);
+}
+
+.nav-links a {
+  white-space: nowrap;
 }
 
 .nav-links a:hover {
@@ -119,15 +126,19 @@ code {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-shrink: 0;
 }
 
 .mobile-toggle {
   display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 6px 10px;
   font-size: 1rem;
   cursor: pointer;
 }
@@ -158,6 +169,7 @@ code {
   font-family: inherit;
   font-size: 0.9rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   border: 1px solid var(--border-strong);
   background: var(--surface);
@@ -587,6 +599,79 @@ code {
   text-decoration: underline;
 }
 
+/* Inline Hint Popover */
+.inline-hint {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+  border-bottom: 1px dotted var(--text-dim);
+  cursor: help;
+  outline: none;
+}
+
+.inline-hint:hover,
+.inline-hint:focus-visible {
+  border-bottom-color: var(--accent);
+}
+
+.inline-hint-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.inline-hint-popover {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%) translateY(4px);
+  width: min(320px, 85vw);
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #161d2b;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+  z-index: 40;
+}
+
+.inline-hint-popover strong {
+  color: var(--text);
+}
+
+.inline-hint-list {
+  display: grid;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.inline-hint:hover .inline-hint-popover,
+.inline-hint:focus-visible .inline-hint-popover,
+.inline-hint:focus-within .inline-hint-popover {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
 /* Scoring Formula Rows */
 .weight-bars {
   display: grid;
@@ -746,22 +831,28 @@ code {
 
 /* Responsive */
 @media (max-width: 960px) {
+  .nav-links {
+    gap: 20px;
+    font-size: 0.875rem;
+  }
+
   .three-col,
   .download-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 720px) {
-  .nav-links,
-  .header-actions .btn {
+@media (max-width: 820px) {
+  .nav-links {
     display: none;
   }
 
   .mobile-toggle {
     display: inline-flex;
   }
+}
 
+@media (max-width: 720px) {
   .comparison-grid,
   .three-col,
   .two-col,
@@ -778,6 +869,12 @@ code {
   }
 }
 
+@media (max-width: 480px) {
+  .header-actions .btn {
+    display: none;
+  }
+}
+
 /* Clean Print / Save-as-PDF Stylesheet */
 @media print {
   body {
@@ -789,8 +886,14 @@ code {
   .site-header,
   .hero-actions,
   .copy-btn,
-  .dl-action {
+  .dl-action,
+  .inline-hint-badge,
+  .inline-hint-popover {
     display: none !important;
+  }
+
+  .inline-hint {
+    border-bottom: 0;
   }
 
   .section,
