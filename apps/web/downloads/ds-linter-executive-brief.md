@@ -28,7 +28,15 @@ When a PR touches a component, ds-linter asks AI models to build UI with it, the
 
 ## Results so far
 
-We asked two AI models (`gemini-3.8-flash` and `qwen3:14b`) to build five common UI screens (a data table, a form, a delete modal, a filter toolbar, and a settings panel) using four popular open-source design systems. A screen passes our quality bar if it compiles cleanly and scores 90/100+ across three automated checks: real component APIs (60%), clean compilation (20%), and design tokens instead of hardcoded CSS (20%).
+We asked two AI models (`gemini-3.8-flash` and `qwen3:14b`) to build five common UI screens (a data table, a form, a delete modal, a filter toolbar, and a settings panel) using four popular open-source design systems.
+
+Every screen is graded automatically from 0 to 100 by parsing the code (no AI judge) and passes at 90 or higher:
+
+- **Did it use real component APIs? (60%)** Checks every prop, attribute, value, slot, and event against real source code. Loses points for made-up props (like `icon=` on Mantine v7), invalid values (like `variant="huge"`), missing required props, or fake slots and events.
+- **Does it compile? (20%)** Must pass TypeScript and syntax checks with zero errors.
+- **Did it use design tokens instead of hardcoded styles? (20%)** Loses points for hardcoded hex colors or raw pixel spacing instead of design system tokens.
+
+**What we found:**
 
 - **Before `ds-linter` (normal docs):** Only **68% of screens** passed overall (**65%** on Gemini).
 - **After `ds-lint compile` (auto-synced docs from real code):** Passing screens jumped to **78% overall** and **85% on Gemini**.

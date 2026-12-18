@@ -377,11 +377,41 @@
               <span class="inline-hint" tabindex="0" aria-describedby="quality-bar-hint">
                 quality bar<span class="inline-hint-badge" aria-hidden="true">?</span>
                 <span class="inline-hint-popover" id="quality-bar-hint" role="tooltip">
-                  <strong>Passing bar: 90/100 or higher</strong>
+                  <span class="inline-hint-title">How we grade each screen (0-100)</span>
+                  <span class="inline-hint-sub">
+                    Graded automatically by parsing the code (no AI judge). Passes at 90+.
+                  </span>
                   <span class="inline-hint-list">
-                    <span><strong>60%</strong> Real props, valid values, slots &amp; events</span>
-                    <span><strong>20%</strong> Compiles cleanly (no syntax or type errors)</span>
-                    <span><strong>20%</strong> Design tokens instead of hardcoded hex/px</span>
+                    <span class="inline-hint-item">
+                      <span class="inline-hint-head">
+                        <strong>Did it use real component APIs?</strong>
+                        <span class="inline-hint-weight">60%</span>
+                      </span>
+                      <span class="inline-hint-desc">
+                        Loses points for made-up props (like <code>icon=</code> on Mantine v7),
+                        invalid values (like <code>variant="huge"</code>), missing required props,
+                        or fake slots and events.
+                      </span>
+                    </span>
+                    <span class="inline-hint-item">
+                      <span class="inline-hint-head">
+                        <strong>Does it compile?</strong>
+                        <span class="inline-hint-weight">20%</span>
+                      </span>
+                      <span class="inline-hint-desc">
+                        Must pass TypeScript and syntax checks with zero errors.
+                      </span>
+                    </span>
+                    <span class="inline-hint-item">
+                      <span class="inline-hint-head">
+                        <strong>Did it use design tokens?</strong>
+                        <span class="inline-hint-weight">20%</span>
+                      </span>
+                      <span class="inline-hint-desc">
+                        Loses points for hardcoded hex colors or raw pixel spacing instead of design
+                        system tokens.
+                      </span>
+                    </span>
                   </span>
                 </span>
               </span>
@@ -417,15 +447,15 @@
               <h3>Behavioral Compliance Score (0-100)</h3>
               <div class="weight-bars">
                 <div class="weight-row">
-                  <span>API Adherence (props, enums, slots, events)</span>
+                  <span>Did it use real component APIs? (props, values, slots, events)</span>
                   <strong>60%</strong>
                 </div>
                 <div class="weight-row">
-                  <span>Compilation Gate (<code>tsc</code> / syntax pass)</span>
+                  <span>Does it compile cleanly? (<code>tsc</code> &amp; syntax check)</span>
                   <strong>20%</strong>
                 </div>
                 <div class="weight-row">
-                  <span>Token Discipline (zero raw hex/px bypasses)</span>
+                  <span>Did it use design tokens instead of hardcoded styles?</span>
                   <strong>20%</strong>
                 </div>
               </div>
