@@ -137,7 +137,6 @@ BehavioralComplianceScore = round(0.20 * CompilationGate + 0.60 * ApiAdherence +
 | `action` | GitHub Action | Composite GitHub Action (`action/action.yml`) running `ds-lint eval --ci` inside your own runner with BYOK keys. |
 | `benchmarks` | `@ds-linter/benchmarks` | Phase 1 Agent-Readiness Benchmark corpus (Web Components + React systems), BYOK model adapters, offline dry-run & live runner, and Markdown/JSON leaderboard generator. |
 | `apps/web` | Website | Zero-dependency site and downloadable briefs deployed at [ds-linter-web.vercel.app](https://ds-linter-web.vercel.app/). |
-| `apps/dashboard` | `@ds-linter/dashboard` | Multi-repo trendline UI, REST API (`POST /api/runs`), live SVG badges, Postgres storage, and Stripe per-repo checkout. |
 
 ---
 

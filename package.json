@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.1",
   "type": "module",
-  "workspaces": ["packages/*", "benchmarks", "apps/dashboard"],
+  "workspaces": ["packages/*", "benchmarks"],
   "engines": {
     "node": ">=22.0.0"
   },
@@ -19,8 +19,7 @@
     "benchmark:dry-run": "tsx benchmarks/src/runner.ts --dry-run",
     "benchmark:live": "tsx --env-file-if-exists=.env benchmarks/src/runner.ts --mode both --out live-leaderboard.md",
     "benchmark:live:json": "tsx --env-file-if-exists=.env benchmarks/src/runner.ts --mode both --format json --out live-leaderboard.json",
-    "web:dev": "node apps/web/server.mjs",
-    "dashboard:dev": "tsx apps/dashboard/src/index.ts"
+    "web:dev": "node apps/web/server.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",

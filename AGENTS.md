@@ -14,9 +14,8 @@ npm workspaces TypeScript monorepo (ESM, Node `>=22`, `tsc -b` project reference
 | `action` | — | Composite GitHub Action (`action/action.yml`) invoking `ds-lint eval --ci` | [action/README.md](action/README.md) |
 | `benchmarks` | `@ds-linter/benchmarks` | Phase 1 benchmark corpus, BYOK providers, leaderboard & OSS submission pipeline | [benchmarks/AGENTS.md](benchmarks/AGENTS.md) |
 | `apps/web` | — | Zero-dep promotional & educational site (`npm run web:dev`, port `4173`) | [apps/web/AGENTS.md](apps/web/AGENTS.md) |
-| `apps/dashboard` | `@ds-linter/dashboard` | Trendline UI, REST API (`POST /api/runs`), live SVG badges, Stripe checkout (`npm run dashboard:dev`, port `4174`) | [apps/dashboard/AGENTS.md](apps/dashboard/AGENTS.md) |
 
-Normative specs & strategy: [docs/spec.md](docs/spec.md) · [plan.md](plan.md) · On-demand procedures: `.agent/skills/*/SKILL.md`.
+Normative specs: [docs/spec.md](docs/spec.md) · On-demand procedures: `.agent/skills/*/SKILL.md`.
 
 ## 2. Fast-Loop Commands (Prefer Targeted First)
 
@@ -53,4 +52,3 @@ npm test             # vitest run (all workspaces)
 
 - Assign **non-overlapping file/directory ownership** per subagent.
 - Keep `index.ts` barrel wiring with the coordinator when multiple subagents add sibling modules.
-- Update checkboxes in `plan.md` only after all 4 Definition of Done commands pass.

@@ -11,10 +11,6 @@ export default defineConfig({
   test: {
     globals: false,
     environment: 'node',
-    include: [
-      'packages/*/src/**/*.test.ts',
-      'benchmarks/src/**/*.test.ts',
-      'apps/dashboard/src/**/*.test.ts',
-    ],
+    include: ['packages/*/src/**/*.test.ts', 'benchmarks/src/**/*.test.ts'],
   },
 });

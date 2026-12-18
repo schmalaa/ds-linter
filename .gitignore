@@ -10,4 +10,8 @@ coverage/
 .env.local
 .DS_Store
 Thumbs.db
-.aider*
+
+# Private / closed-core & internal strategy files (kept local or in private repo)
+plan.md
+docs/launch/
+apps/dashboard/
