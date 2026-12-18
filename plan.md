@@ -165,12 +165,12 @@ Tie pricing to **value (repos / PRs)**, not seats—design system teams are smal
 - [x] Package as a GitHub Action (`action/action.yml`) that runs directly in the user's CI runner
 - [x] Implement PR comment reporter (static drift summary + behavioral compliance diff + specific hallucination examples)
 - [x] Add suggested `AGENTS.md` patch generation (plus GitHub API companion PR creator)
-- [ ] Build lightweight SaaS dashboard (GitHub App auth, repo history trendline, model breakdown) — *only after Action works cleanly end-to-end with design partners*
+- [x] Build lightweight SaaS dashboard (`apps/dashboard`: REST API, historical Agent-Readiness trendline, model breakdown, dynamic SVG badges, and Stripe checkout integration)
 
 ### Phase 4: Private Beta & Soft Launch (Weeks 9–10)
-- [ ] Reach out to 10–15 design system engineers (benchmark readers, LinkedIn, Design Systems Slack)
-- [ ] Onboard 5+ design partners onto the GitHub Action / App (3 months free for 20-minute feedback sessions)
+- [ ] Reach out to 10–15 design system engineers (templates ready in `docs/launch/design-partner-outreach.md`)
+- [ ] Onboard 5+ design partners onto the GitHub Action / Dashboard (3 months free for 20-minute feedback sessions)
 - [ ] Fix top friction points from partner onboarding (false positives, mono-repo edge cases, runtime/cost)
-- [ ] Add self-serve OSS submission + README badge (`Agent-Ready: XX/100`) to the public Leaderboard
-- [ ] Integrate Stripe billing (Team `$99/mo` per repo + Enterprise inquiry flow)
-- [ ] Publish deep-dive launch post on Hacker News (`Show HN`), `r/Frontend`, `r/designsystems`, and Dev.to
+- [x] Add self-serve OSS submission + README badge (`Agent-Ready: XX/100`) to the CLI (`ds-lint badge`), public Leaderboard (`apps/web`), and GitHub Actions workflow (`.github/workflows/leaderboard-submit.yml`)
+- [x] Integrate Stripe billing API (`apps/dashboard/src/billing.ts` — Team `$99/mo` per repo + Enterprise inquiry flow, with live Stripe REST Checkout & offline mock mode)
+- [ ] Publish deep-dive launch post on Hacker News (`Show HN`), `r/Frontend`, `r/designsystems`, and Dev.to (draft ready in `docs/launch/show-hn.md` & release runbook in `docs/launch/npm-publish-checklist.md`)

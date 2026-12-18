@@ -42,8 +42,11 @@ export interface EvalCommandOptions {
   ci: boolean;
   reportOut?: string;
   summaryOut?: string;
+  uploadUrl?: string;
+  uploadToken?: string;
   formatJson: boolean;
   env?: NodeJS.ProcessEnv;
+  fetchImpl?: typeof fetch;
 }
 
 async function readPullNumberFromEvent(eventPath: string | undefined): Promise<number | undefined> {
@@ -323,10 +326,46 @@ export async function runEvalCommand(options: EvalCommandOptions): Promise<Comma
     await writeFile(summaryPath, `${prCommentMarkdown}\n`, 'utf8');
   }
 
+  let uploadResult: { uploaded: boolean; url: string; status: number } | undefined;
+  if (options.uploadUrl) {
+    const fetchFn = options.fetchImpl ?? globalThis.fetch;
+    const endpoint = options.uploadUrl.replace(/\/+$/, '').endsWith('/api/runs')
+      ? options.uploadUrl
+      : `${options.uploadUrl.replace(/\/+$/, '')}/api/runs`;
+    const headers: Record<string, string> = {
+      'content-type': 'application/json',
+    };
+    const token = options.uploadToken ?? env.DS_LINT_DASHBOARD_TOKEN;
+    if (token) {
+      headers.authorization = `Bearer ${token}`;
+    }
+    const response = await fetchFn(endpoint, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        ...reportPayload,
+        repoId:
+          env.GITHUB_REPOSITORY ??
+          project.contract.designSystem.packageName ??
+          project.contract.designSystem.name,
+        repoName: project.contract.designSystem.name,
+        branch: env.GITHUB_HEAD_REF ?? env.GITHUB_REF_NAME ?? 'main',
+        commitSha: env.GITHUB_SHA,
+        prNumber: pullNumber,
+      }),
+    });
+    if (!response.ok) {
+      throw new Error(`Failed to upload eval report to ${endpoint} (HTTP ${response.status}).`);
+    }
+    uploadResult = { uploaded: true, url: endpoint, status: response.status };
+  }
+
+  const finalPayload = uploadResult ? { ...reportPayload, upload: uploadResult } : reportPayload;
+
   if (options.formatJson) {
     return {
       exitCode,
-      stdout: `${JSON.stringify(reportPayload, null, 2)}\n`,
+      stdout: `${JSON.stringify(finalPayload, null, 2)}\n`,
       stderr: '',
     };
   }
@@ -358,6 +397,10 @@ export async function runEvalCommand(options: EvalCommandOptions): Promise<Comma
 
   if (commentResult) {
     lines.push(`PR Comment        : ${commentResult.action} (#${commentResult.commentId})`);
+  }
+
+  if (uploadResult) {
+    lines.push(`Dashboard Upload  : synced (${uploadResult.url})`);
   }
 
   return {

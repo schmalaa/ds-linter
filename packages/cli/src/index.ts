@@ -6,6 +6,7 @@ import {
   CORE_FIVE_GRADING_RULE_IDS,
   exportComponentContractJsonSchema,
 } from '@ds-linter/core';
+import { runBadgeCommand } from './commands/badge.js';
 import { runCheckCommand } from './commands/check.js';
 import { runCompileCommand } from './commands/compile.js';
 import { runEvalCommand } from './commands/eval.js';
@@ -14,7 +15,15 @@ import { runInitCommand } from './commands/init.js';
 export * from './config.js';
 export * from './loader.js';
 
-export type CliCommand = 'init' | 'check' | 'compile' | 'eval' | 'schema' | 'rules' | 'help';
+export type CliCommand =
+  | 'init'
+  | 'check'
+  | 'compile'
+  | 'eval'
+  | 'badge'
+  | 'schema'
+  | 'rules'
+  | 'help';
 
 export interface CliResult {
   exitCode: number;
@@ -38,6 +47,7 @@ Commands:
   check      Run deterministic code-to-context drift checks and score Context Health (0-100)
   compile    Generate or update token-optimized component docs inside managed AGENTS.md markers
   eval       Run PR-scoped behavioral evals, hash caching, and PR comment / patch generation
+  badge      Generate an accessible Agent-Ready SVG badge & README Markdown snippet
   schema     Print the canonical ComponentContract JSON Schema (v${COMPONENT_CONTRACT_SCHEMA_VERSION})
   rules      List all registered deterministic grading and drift rules
   help       Show this help message
@@ -62,6 +72,13 @@ Options:
   --post-comment          Post/update sticky GitHub PR comment when running in PR CI (\`eval\`)
   --report-out <path>     Write full JSON eval report to file (\`eval\`)
   --summary-out <path>    Write PR comment / step summary Markdown to file (\`eval\`)
+  --upload-url <url>      Upload eval report JSON to a DS-Linter dashboard server (\`eval\`)
+  --upload-token <token>  Optional bearer token for dashboard upload (\`eval\`)
+  --score <0-100>         Explicit score override (\`badge\`)
+  --from-report <path>    Read score from a saved \`ds-lint eval\` JSON report (\`badge\`)
+  --label <text>          Custom badge label (\`badge\`, default: Agent-Ready)
+  --style <flat|flat-square> Badge SVG style (\`badge\`, default: flat)
+  --no-grade              Omit letter grade from badge text (\`badge\`)
   --include-deprecated    Include deprecated components/props/tokens in compiled docs
   --include-css-parts     Include CSS ::part() entries in compiled docs
   --version, -v           Show CLI version
@@ -140,7 +157,8 @@ export function runCli(argv: string[]): CliResult {
     rawCommand === 'init' ||
     rawCommand === 'check' ||
     rawCommand === 'compile' ||
-    rawCommand === 'eval'
+    rawCommand === 'eval' ||
+    rawCommand === 'badge'
   ) {
     return {
       exitCode: 1,
@@ -263,6 +281,34 @@ export async function runCliAsync(argv: string[], options?: RunCliOptions): Prom
         ci: hasFlag(rest, '--ci'),
         reportOut: getFlagValue(rest, '--report-out'),
         summaryOut: getFlagValue(rest, '--summary-out'),
+        uploadUrl: getFlagValue(rest, '--upload-url'),
+        uploadToken: getFlagValue(rest, '--upload-token'),
+        formatJson,
+      });
+    }
+
+    if (rawCommand === 'badge') {
+      const scoreArg = getFlagValue(rest, '--score');
+      const score = scoreArg !== undefined ? Number(scoreArg) : undefined;
+      if (score !== undefined && (!Number.isFinite(score) || score < 0 || score > 100)) {
+        throw new Error(`Invalid --score "${scoreArg ?? ''}". Expected a number 0-100.`);
+      }
+
+      const styleArg = getFlagValue(rest, '--style');
+      if (styleArg !== undefined && styleArg !== 'flat' && styleArg !== 'flat-square') {
+        throw new Error(`Invalid --style "${styleArg}". Expected "flat" or "flat-square".`);
+      }
+
+      return await runBadgeCommand({
+        cwd,
+        configPath: getFlagValue(rest, '--config'),
+        score,
+        fromReport: getFlagValue(rest, '--from-report'),
+        label: getFlagValue(rest, '--label'),
+        style: styleArg,
+        includeGrade: !hasFlag(rest, '--no-grade'),
+        outputPath: getFlagValue(rest, '--out'),
+        targetUrl: getFlagValue(rest, '--url'),
         formatJson,
       });
     }

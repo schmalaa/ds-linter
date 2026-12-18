@@ -1,0 +1,276 @@
+name: OSS Leaderboard Submission & Badge Generator
+
+on:
+  workflow_dispatch:
+    inputs:
+      repository_url:
+        description: 'HTTPS GitHub or GitLab repository URL (e.g. https://github.com/org/design-system)'
+        required: true
+        type: string
+      design_system_id:
+        description: 'Lowercase slug identifier matching ^[a-z0-9-]+$ (e.g. primer-react)'
+        required: true
+        type: string
+      design_system_name:
+        description: 'Display name of the design system (e.g. Primer React)'
+        required: true
+        type: string
+      package_name:
+        description: 'Primary npm package name (e.g. @primer/react)'
+        required: true
+        type: string
+      framework:
+        description: 'Primary component framework'
+        required: true
+        default: 'react'
+        type: choice
+        options:
+          - react
+          - web-components
+          - mixed
+      working_directory:
+        description: 'Optional relative subdirectory inside the submitted repository'
+        required: false
+        default: '.'
+        type: string
+      badge_style:
+        description: 'SVG badge visual style'
+        required: false
+        default: 'flat'
+        type: choice
+        options:
+          - flat
+          - flat-square
+      dry_run:
+        description: 'Run deterministic offline eval without calling external LLM APIs'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark-submission:
+    name: Validate, Benchmark & Generate Badge
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout ds-linter
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build ds-linter workspaces
+        run: npm run build
+
+      - name: Validate inputs & shallow-clone target repository
+        id: clone
+        env:
+          INPUT_REPOSITORY_URL: ${{ inputs.repository_url }}
+          INPUT_DESIGN_SYSTEM_ID: ${{ inputs.design_system_id }}
+          INPUT_WORKING_DIRECTORY: ${{ inputs.working_directory }}
+        run: |
+          set -euo pipefail
+
+          node --input-type=module -e '
+            const repoUrl = (process.env.INPUT_REPOSITORY_URL ?? "").trim();
+            const slug = (process.env.INPUT_DESIGN_SYSTEM_ID ?? "").trim();
+            const workdir = (process.env.INPUT_WORKING_DIRECTORY ?? ".").trim();
+
+            if (!/^[a-z0-9-]+$/.test(slug)) {
+              throw new Error(`Invalid design_system_id "${slug}". Expected ^[a-z0-9-]+$.`);
+            }
+
+            const parsed = new URL(repoUrl);
+            const allowedHosts = new Set([
+              "github.com",
+              "www.github.com",
+              "gitlab.com",
+              "www.gitlab.com",
+            ]);
+            if (parsed.protocol !== "https:" || !allowedHosts.has(parsed.hostname.toLowerCase())) {
+              throw new Error(`Invalid repository_url "${repoUrl}". Must be an https:// GitHub or GitLab URL.`);
+            }
+            const segments = parsed.pathname.split("/").filter(Boolean);
+            if (segments.length < 2) {
+              throw new Error(`Invalid repository_url "${repoUrl}". Must include owner/repo path.`);
+            }
+            if (workdir.includes("..") || workdir.startsWith("/")) {
+              throw new Error(`Invalid working_directory "${workdir}". Must be a safe relative path.`);
+            }
+          '
+
+          TARGET_CLONE="${RUNNER_TEMP}/submitted-ds"
+          rm -rf "$TARGET_CLONE"
+          git clone --depth 1 -- "$INPUT_REPOSITORY_URL" "$TARGET_CLONE"
+
+          RESOLVED_DIR="${TARGET_CLONE}/${INPUT_WORKING_DIRECTORY}"
+          if [ ! -d "$RESOLVED_DIR" ]; then
+            echo "Target working directory does not exist: ${INPUT_WORKING_DIRECTORY}" >&2
+            exit 1
+          fi
+
+          echo "target-dir=${RESOLVED_DIR}" >> "$GITHUB_OUTPUT"
+
+      - name: Run deterministic DS-Linter evaluation
+        env:
+          TARGET_DIR: ${{ steps.clone.outputs.target-dir }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          set -euo pipefail
+
+          ARTIFACT_DIR="${GITHUB_WORKSPACE}/leaderboard-artifacts"
+          mkdir -p "$ARTIFACT_DIR"
+
+          if [ ! -f "${TARGET_DIR}/ds-lint.config.json" ]; then
+            node packages/cli/dist/index.js init --dir "$TARGET_DIR" --format json > "${ARTIFACT_DIR}/init-report.json"
+          fi
+
+          EVAL_ARGS=(
+            eval
+            --dir "$TARGET_DIR"
+            --mode full
+            --no-fail-on-drift
+            --no-post-comment
+            --format json
+            --report-out "${ARTIFACT_DIR}/eval-report.json"
+            --summary-out "${ARTIFACT_DIR}/eval-summary.md"
+          )
+
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            EVAL_ARGS+=(--dry-run)
+          fi
+
+          node packages/cli/dist/index.js "${EVAL_ARGS[@]}" > "${ARTIFACT_DIR}/eval-stdout.json"
+
+      - name: Validate submission payload & render SVG badge
+        env:
+          INPUT_DESIGN_SYSTEM_ID: ${{ inputs.design_system_id }}
+          INPUT_DESIGN_SYSTEM_NAME: ${{ inputs.design_system_name }}
+          INPUT_PACKAGE_NAME: ${{ inputs.package_name }}
+          INPUT_REPOSITORY_URL: ${{ inputs.repository_url }}
+          INPUT_FRAMEWORK: ${{ inputs.framework }}
+          INPUT_BADGE_STYLE: ${{ inputs.badge_style }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+
+          node --input-type=module -e '
+            import { readFileSync, writeFileSync, appendFileSync } from "node:fs";
+            import { resolve } from "node:path";
+            import {
+              renderAgentReadinessBadgeSvg,
+              renderBadgeMarkdownSnippet,
+              scoreToGrade,
+            } from "./packages/core/dist/index.js";
+            import {
+              parseLeaderboardSubmission,
+              renderSubmissionsLeaderboardMarkdown,
+            } from "./benchmarks/dist/index.js";
+
+            const artifactDir = resolve("leaderboard-artifacts");
+            const reportRaw = readFileSync(resolve(artifactDir, "eval-report.json"), "utf8");
+            const report = JSON.parse(reportRaw);
+
+            const contextHealthScore =
+              typeof report?.drift?.healthScore === "number" ? report.drift.healthScore : 0;
+            const behavioralScore =
+              typeof report?.behavioral?.score === "number"
+                ? report.behavioral.score
+                : contextHealthScore;
+            const passRate =
+              typeof report?.behavioral?.passRate === "number"
+                ? report.behavioral.passRate
+                : contextHealthScore;
+            const topHallucination = Array.isArray(report?.behavioral?.topHallucinations)
+              ? report.behavioral.topHallucinations[0]
+              : undefined;
+            const topTrap =
+              typeof topHallucination?.ruleId === "string"
+                ? topHallucination.symbol
+                  ? `${topHallucination.ruleId}: ${topHallucination.symbol}`
+                  : topHallucination.ruleId
+                : undefined;
+
+            const submission = parseLeaderboardSubmission({
+              id: process.env.INPUT_DESIGN_SYSTEM_ID,
+              name: process.env.INPUT_DESIGN_SYSTEM_NAME,
+              packageName: process.env.INPUT_PACKAGE_NAME,
+              repository: process.env.INPUT_REPOSITORY_URL,
+              framework: process.env.INPUT_FRAMEWORK,
+              baselineScore: behavioralScore,
+              contextHealthScore,
+              passRate,
+              ...(topTrap ? { topTrap } : {}),
+              ...(typeof report?.contractHash === "string"
+                ? { contractHash: report.contractHash }
+                : {}),
+              submittedAt: new Date().toISOString(),
+              verified: process.env.INPUT_DRY_RUN !== "true",
+            });
+
+            const badgeStyle =
+              process.env.INPUT_BADGE_STYLE === "flat-square" ? "flat-square" : "flat";
+            const badgeSvg = renderAgentReadinessBadgeSvg({
+              score: submission.baselineScore,
+              style: badgeStyle,
+            });
+
+            const leaderboardMarkdown = renderSubmissionsLeaderboardMarkdown([submission]);
+            const grade = scoreToGrade(Math.round(submission.baselineScore));
+            const badgeSnippet = renderBadgeMarkdownSnippet({
+              badgeUrl: `https://ds-linter.dev/badges/${submission.id}.svg`,
+              targetUrl: submission.repository,
+              altText: `Agent-Ready: ${Math.round(submission.baselineScore)}/100 (${grade})`,
+            });
+
+            writeFileSync(resolve(artifactDir, "agent-readiness-badge.svg"), `${badgeSvg}\n`, "utf8");
+            writeFileSync(
+              resolve(artifactDir, "submission.json"),
+              `${JSON.stringify(submission, null, 2)}\n`,
+              "utf8",
+            );
+            writeFileSync(
+              resolve(artifactDir, "leaderboard-preview.md"),
+              `${leaderboardMarkdown}\n`,
+              "utf8",
+            );
+
+            if (process.env.GITHUB_STEP_SUMMARY) {
+              appendFileSync(
+                process.env.GITHUB_STEP_SUMMARY,
+                [
+                  leaderboardMarkdown,
+                  "",
+                  "### Embeddable Badge Markdown",
+                  "",
+                  "```markdown",
+                  badgeSnippet,
+                  "```",
+                  "",
+                ].join("\n"),
+                "utf8",
+              );
+            }
+          '
+
+      - name: Upload badge SVG and JSON report artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: leaderboard-submission-${{ inputs.design_system_id }}
+          path: |
+            leaderboard-artifacts/agent-readiness-badge.svg
+            leaderboard-artifacts/submission.json
+            leaderboard-artifacts/eval-report.json
+            leaderboard-artifacts/leaderboard-preview.md
+          if-no-files-found: error

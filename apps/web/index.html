@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ds-linter — Stop Coding Agents from Hallucinating Your Design System</title>
+    <title>ds-linter — Keep AI Coding Agents Faithful to Your Design System</title>
     <meta
       name="description"
-      content="Open-core CLI and deterministic eval harness for design systems. Detect Code-to-Context Drift in AGENTS.md and grade AI-generated UI deterministically with tsc, AST, and PostCSS — zero LLM-as-a-judge."
+      content="Built for business leaders, designers, and developers. ds-linter detects Code-to-Context Drift in AGENTS.md / DESIGN.md and deterministically grades AI-generated UI with tsc, AST, and PostCSS — zero LLM-as-a-judge."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -45,16 +45,17 @@
         </a>
 
         <nav class="nav-links" aria-label="Primary navigation">
+          <a class="nav-link" href="#for-teams">For Teams</a>
           <a class="nav-link" href="#how-it-works">How It Works</a>
           <a class="nav-link" href="#rules">Rules</a>
-          <a class="nav-link" href="#cli">CLI</a>
+          <a class="nav-link" href="#cli">Workflows</a>
           <a class="nav-link" href="#scoring">Scoring</a>
           <a class="nav-link" href="#leaderboard">Leaderboard</a>
           <a class="nav-link" href="#pricing">Pricing</a>
         </nav>
 
         <div class="nav-actions">
-          <a class="btn btn-primary btn-sm btn-desktop" href="#cli">Quickstart</a>
+          <a class="btn btn-primary btn-sm btn-desktop" href="#cli">Get Started</a>
           <button
             type="button"
             class="nav-toggle"
@@ -77,121 +78,361 @@
     </header>
 
     <div class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation">
+      <a class="nav-link" href="#for-teams">For Teams</a>
       <a class="nav-link" href="#how-it-works">How It Works</a>
       <a class="nav-link" href="#rules">Rules</a>
-      <a class="nav-link" href="#cli">CLI</a>
+      <a class="nav-link" href="#cli">Workflows</a>
       <a class="nav-link" href="#scoring">Scoring</a>
       <a class="nav-link" href="#leaderboard">Leaderboard</a>
       <a class="nav-link" href="#pricing">Pricing</a>
-      <a class="btn btn-primary" href="#cli">Quickstart</a>
+      <a class="btn btn-primary" href="#cli">Get Started</a>
     </div>
 
     <main id="main-content">
-      <!-- 2. Hero Section -->
+      <!-- 2. Hero Section with 3-Persona Lens Switcher -->
       <section class="hero" id="top">
-        <div class="container hero-grid">
-          <div class="hero-copy">
-            <span class="badge badge-cyan">
+        <div class="container">
+          <!-- Inclusive Role Lens Bar -->
+          <div class="hero-lens-bar">
+            <span class="badge badge-inclusive" id="hero-inclusive-pill">
               <span class="pulse-dot" aria-hidden="true"></span>
-              Open-Core CLI + Deterministic Eval Harness
+              Built for Leaders, Designers &amp; Developers
             </span>
 
-            <h1 class="hero-title">
-              Stop coding agents from <span class="accent">hallucinating</span> your design system.
-            </h1>
-
-            <p class="hero-subtitle">
-              <strong>ds-linter</strong> verifies <strong>Code-to-Context Drift</strong> in your
-              <code>AGENTS.md</code> and grades AI-generated UI for
-              <strong>Behavioral Compliance</strong> using <code>tsc</code>, AST, and PostCSS
-              against your real component contracts. <strong>Zero LLM-as-a-judge.</strong>
-            </p>
-
-            <div class="hero-actions">
-              <div class="command-pill" role="group" aria-label="Quick run CLI command">
-                <span class="command-pill-text">
-                  <span class="command-pill-prompt" aria-hidden="true">$</span>npx ds-lint check
-                </span>
+            <div class="persona-switcher-wrap">
+              <span class="persona-switcher-label" id="persona-lens-label">View as:</span>
+              <div
+                class="persona-switcher"
+                role="tablist"
+                aria-labelledby="persona-lens-label"
+              >
                 <button
                   type="button"
-                  class="copy-btn"
-                  data-copy="npx ds-lint check"
-                  aria-label="Copy npx ds-lint check"
+                  role="tab"
+                  class="persona-tab"
+                  id="persona-tab-leaders"
+                  data-persona="leaders"
+                  aria-selected="false"
+                  aria-controls="demo-panel"
                 >
-                  Copy
+                  <span class="persona-dot is-leaders" aria-hidden="true"></span>
+                  Business Leaders
                 </button>
-              </div>
-              <a class="btn btn-accent" href="#scoring">Try Scoring Simulator</a>
-            </div>
-
-            <div class="hero-proof-strip" aria-label="Key technical guarantees">
-              <div class="proof-stat">
-                <span class="proof-value">100%</span>
-                <span class="proof-label">Deterministic AST + tsc + PostCSS</span>
-              </div>
-              <div class="proof-stat">
-                <span class="proof-value">5 + 4</span>
-                <span class="proof-label">Behavioral &amp; Static Drift Rules</span>
-              </div>
-              <div class="proof-stat">
-                <span class="proof-value">+42 pts</span>
-                <span class="proof-label">Avg Phase 1 Dry-Run Lift</span>
+                <button
+                  type="button"
+                  role="tab"
+                  class="persona-tab"
+                  id="persona-tab-designers"
+                  data-persona="designers"
+                  aria-selected="false"
+                  aria-controls="demo-panel"
+                >
+                  <span class="persona-dot is-designers" aria-hidden="true"></span>
+                  Designers
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  class="persona-tab"
+                  id="persona-tab-developers"
+                  data-persona="developers"
+                  aria-selected="true"
+                  aria-controls="demo-panel"
+                >
+                  <span class="persona-dot is-developers" aria-hidden="true"></span>
+                  Developers
+                </button>
               </div>
             </div>
           </div>
 
-          <!-- Interactive Before/After Terminal & PR Report Widget -->
-          <div class="demo-widget" aria-label="Interactive before and after PR report">
-            <div class="demo-toolbar">
-              <div class="window-dots" aria-hidden="true">
-                <span class="window-dot"></span>
-                <span class="window-dot"></span>
-                <span class="window-dot"></span>
+          <div class="hero-grid">
+            <div class="hero-copy" aria-live="polite">
+              <span class="badge badge-cyan" id="hero-lens-badge">
+                Developers · Open-Core CLI + Deterministic Eval Harness
+              </span>
+
+              <h1 class="hero-title" id="hero-title">
+                Stop coding agents from <span class="accent">hallucinating</span> your design
+                system.
+              </h1>
+
+              <p class="hero-subtitle" id="hero-subtitle">
+                <strong>ds-linter</strong> verifies <strong>Code-to-Context Drift</strong> in your
+                <code>AGENTS.md</code> and grades AI-generated UI for
+                <strong>Behavioral Compliance</strong> using <code>tsc</code>, AST, and PostCSS
+                against your real component contracts. <strong>Zero LLM-as-a-judge.</strong>
+              </p>
+
+              <div class="hero-actions" id="hero-actions">
+                <div class="command-pill" role="group" aria-label="Quick run CLI command">
+                  <span class="command-pill-text">
+                    <span class="command-pill-prompt" aria-hidden="true">$</span>npx ds-lint check
+                  </span>
+                  <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy="npx ds-lint check"
+                    aria-label="Copy npx ds-lint check"
+                  >
+                    Copy
+                  </button>
+                </div>
+                <a class="btn btn-accent" href="#scoring">Try Scoring Simulator</a>
               </div>
 
-              <div class="demo-toggle" role="tablist" aria-label="Before and after comparison">
-                <button
-                  type="button"
-                  role="tab"
-                  class="demo-toggle-btn"
-                  id="demo-tab-before"
-                  data-state="before"
-                  aria-selected="true"
-                  aria-controls="demo-panel"
-                >
-                  Before (Drifted AGENTS.md — 58/100)
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  class="demo-toggle-btn"
-                  id="demo-tab-after"
-                  data-state="after"
-                  aria-selected="false"
-                  aria-controls="demo-panel"
-                >
-                  After (ds-lint compile — 100/100)
-                </button>
+              <div
+                class="hero-proof-strip"
+                id="hero-proof-strip"
+                aria-label="Key outcomes for this role"
+              >
+                <div class="proof-stat">
+                  <span class="proof-value">100%</span>
+                  <span class="proof-label">Deterministic AST + tsc + PostCSS</span>
+                </div>
+                <div class="proof-stat">
+                  <span class="proof-value">5 + 4</span>
+                  <span class="proof-label">Behavioral &amp; Static Drift Rules</span>
+                </div>
+                <div class="proof-stat">
+                  <span class="proof-value">+42 pts</span>
+                  <span class="proof-label">Avg Phase 1 Dry-Run Lift</span>
+                </div>
               </div>
             </div>
 
-            <div class="demo-body" id="demo-panel" role="tabpanel" aria-live="polite">
-              <!-- Hydrated by app.js -->
+            <!-- Interactive Persona-Aware Before/After Showcase Widget -->
+            <div
+              class="demo-widget"
+              id="demo-widget"
+              data-active-persona="developers"
+              aria-label="Interactive before and after PR report"
+            >
+              <div class="demo-toolbar">
+                <div class="demo-toolbar-left">
+                  <div class="window-dots" aria-hidden="true">
+                    <span class="window-dot"></span>
+                    <span class="window-dot"></span>
+                    <span class="window-dot"></span>
+                  </div>
+                  <span class="demo-view-tag" id="demo-view-tag">CLI &amp; PR Diff</span>
+                </div>
+
+                <div class="demo-toggle" role="tablist" aria-label="Before and after comparison">
+                  <button
+                    type="button"
+                    role="tab"
+                    class="demo-toggle-btn"
+                    id="demo-tab-before"
+                    data-state="before"
+                    aria-selected="true"
+                    aria-controls="demo-panel"
+                  >
+                    Before (58/100)
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    class="demo-toggle-btn"
+                    id="demo-tab-after"
+                    data-state="after"
+                    aria-selected="false"
+                    aria-controls="demo-panel"
+                  >
+                    After (100/100)
+                  </button>
+                </div>
+              </div>
+
+              <div class="demo-body" id="demo-panel" role="tabpanel" aria-live="polite">
+                <!-- Hydrated by app.js -->
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 3. Why Existing Tools Leave a Gap -->
+      <!-- 3. Dedicated Stakeholder Section: One Source of Truth Across Three Teams -->
+      <section class="section section-teams" id="for-teams">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-eyebrow">01 · Built for Every Stakeholder</span>
+            <h2 class="section-title">One source of truth across three teams.</h2>
+            <p class="section-lead">
+              AI coding assistants now write a growing share of production UI. Without automated
+              guardrails, your brand, design tokens, and component APIs drift silently on every
+              pull request. <strong>ds-linter</strong> aligns leadership, design, and engineering
+              around one verifiable contract.
+            </p>
+          </div>
+
+          <div class="teams-grid">
+            <!-- Card 1: Business Leaders -->
+            <article class="persona-card is-leaders">
+              <div class="persona-card-top">
+                <span class="badge badge-violet">For Business Leaders</span>
+                <span class="persona-roles">VPs of Eng &amp; Design · CTOs · Product Execs</span>
+              </div>
+
+              <h3 class="persona-card-title">Protect your design system ROI without slowing AI.</h3>
+
+              <dl class="persona-dl">
+                <div class="persona-dl-item">
+                  <dt>The Pain</dt>
+                  <dd>
+                    You invested heavily in a unified component library, yet AI tools silently
+                    generate off-brand UI and broken states that trigger costly QA &amp; design
+                    rework.
+                  </dd>
+                </div>
+                <div class="persona-dl-item">
+                  <dt>What ds-linter Delivers</dt>
+                  <dd>
+                    Automated PR governance inside your own CI runners—zero source code leaves your
+                    VPC, priced flat per repository instead of per seat.
+                  </dd>
+                </div>
+                <div class="persona-dl-item">
+                  <dt>The Metric You Track</dt>
+                  <dd class="persona-metric">
+                    Executive Readiness Score (<code>58 → 100/100</code>) &amp; PR rework hours
+                    eliminated.
+                  </dd>
+                </div>
+              </dl>
+
+              <div class="persona-card-actions">
+                <a class="btn btn-leaders-cta" href="#pricing">Compare Per-Repo Pricing →</a>
+                <a class="persona-sublink" href="#leaderboard">View Benchmark Lift</a>
+              </div>
+            </article>
+
+            <!-- Card 2: Designers -->
+            <article class="persona-card is-designers">
+              <div class="persona-card-top">
+                <span class="badge badge-coral">For Designers</span>
+                <span class="persona-roles">Design Systems Leads · Staff Designers · Token Owners</span>
+              </div>
+
+              <h3 class="persona-card-title">Enforce token fidelity &amp; keep docs effortlessly fresh.</h3>
+
+              <dl class="persona-dl">
+                <div class="persona-dl-item">
+                  <dt>The Pain</dt>
+                  <dd>
+                    Design reviews get bogged down flagging raw hex colors, broken dark mode,
+                    arbitrary pixel overrides, and stale <code>DESIGN.md</code> guidance.
+                  </dd>
+                </div>
+                <div class="persona-dl-item">
+                  <dt>What ds-linter Delivers</dt>
+                  <dd>
+                    Automated audits for semantic colors, spacing tokens, and approved variants—plus
+                    auto-synced <code>DESIGN.md</code> / <code>AGENTS.md</code> specs with zero
+                    manual upkeep.
+                  </dd>
+                </div>
+                <div class="persona-dl-item">
+                  <dt>The Metric You Track</dt>
+                  <dd class="persona-metric">
+                    Token Discipline (<code>0–100%</code>) &amp; Component Documentation Coverage.
+                  </dd>
+                </div>
+              </dl>
+
+              <div class="persona-card-actions">
+                <a class="btn btn-designers-cta" href="#rules">Inspect Token &amp; Craft Rules →</a>
+                <a class="persona-sublink" href="#scoring">Simulate Token Score</a>
+              </div>
+            </article>
+
+            <!-- Card 3: Developers -->
+            <article class="persona-card is-developers">
+              <div class="persona-card-top">
+                <span class="badge badge-cyan">For Developers</span>
+                <span class="persona-roles">Design System &amp; Frontend Platform Engineers</span>
+              </div>
+
+              <h3 class="persona-card-title">Deterministic AST, tsc &amp; PostCSS gates in 60 seconds.</h3>
+
+              <dl class="persona-dl">
+                <div class="persona-dl-item">
+                  <dt>The Pain</dt>
+                  <dd>
+                    Every prop rename or union update makes <code>AGENTS.md</code> stale, causing
+                    Cursor, Claude, and Copilot to hallucinate nonexistent APIs.
+                  </dd>
+                </div>
+                <div class="persona-dl-item">
+                  <dt>What ds-linter Delivers</dt>
+                  <dd>
+                    Open-core CLI (<code>check</code>, <code>compile</code>,
+                    <code>--format json</code>) and PR-scoped CI evals backed by one Zod v4
+                    <code>ComponentContract</code>.
+                  </dd>
+                </div>
+                <div class="persona-dl-item">
+                  <dt>The Metric You Track</dt>
+                  <dd class="persona-metric">
+                    API Adherence (<code>Rules 1–4</code>) &amp; deterministic <code>tsc</code>
+                    compilation gate.
+                  </dd>
+                </div>
+              </dl>
+
+              <div class="persona-card-actions">
+                <a class="btn btn-developers-cta" href="#cli">Run 60-Second CLI Setup →</a>
+                <a class="persona-sublink" href="#how-it-works">Explore Architecture</a>
+              </div>
+            </article>
+          </div>
+
+          <!-- Business Impact / ROI Callout Strip -->
+          <div class="roi-callout" role="region" aria-label="Business impact and ROI summary">
+            <div class="roi-callout-copy">
+              <span class="roi-kicker">Why Catching Drift at PR Time Pays for Itself</span>
+              <h3 class="roi-title">
+                Prevent hours of design review, QA triage, and visual debt across 100+ product
+                engineers—without slowing teams down.
+              </h3>
+              <p class="roi-desc">
+                When an AI coding agent invents a prop or hardcodes a color, the bug isn't caught
+                until design QA or production—costing expensive back-and-forth across product,
+                design, and engineering. <strong>ds-linter</strong> catches deviations in seconds
+                inside the pull request, scopes checks only to changed components, and gives the
+                agent exact instructions to self-heal before a human reviewer ever looks at it.
+              </p>
+            </div>
+            <div class="roi-metrics">
+              <div class="roi-stat">
+                <span class="roi-stat-val">At PR Time</span>
+                <span class="roi-stat-label">Caught before design QA &amp; release</span>
+              </div>
+              <div class="roi-stat">
+                <span class="roi-stat-val">100+ Devs</span>
+                <span class="roi-stat-label">Protected per design system repo</span>
+              </div>
+              <div class="roi-stat">
+                <span class="roi-stat-val">0 Slowdown</span>
+                <span class="roi-stat-label">Hash-cached &amp; PR-diff scoped</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Why Existing Tools Leave a Gap -->
       <section class="section" id="why-gap">
         <div class="container">
           <div class="section-header">
-            <span class="section-eyebrow">01 · The Ecosystem Gap</span>
-            <h2 class="section-title">Why existing context tools still let agents break prod.</h2>
+            <span class="section-eyebrow">02 · The Ecosystem Gap</span>
+            <h2 class="section-title">
+              Syntax checkers don't protect your brand. Local servers don't gate PRs.
+            </h2>
             <p class="section-lead">
-              Static markdown linters check YAML syntax in isolation, and local MCP servers don't
-              gate pull requests. None verify whether your docs still match source code—or whether
-              frontier models actually obey them.
+              Plain-English reality: checking markdown syntax doesn't stop off-brand UI, and local
+              doc lookups don't guard production merges. Only <strong>ds-linter</strong> verifies
+              both documentation drift and real AI component behavior automatically on every PR.
             </p>
           </div>
 
@@ -200,8 +441,8 @@
               <span class="card-kicker">Doc Format &amp; Isolated Lint</span>
               <h3 class="card-title">AGENTS.md &amp; @google/design.md</h3>
               <p class="card-desc">
-                Great open formats for prose guidelines, YAML frontmatter, contrast checks, and
-                internal token links—but completely blind to your compiled library code.
+                Useful for writing human-readable brand guidelines and checking standalone markdown
+                formatting—but completely blind to what your engineering library actually ships.
               </p>
               <ul class="check-list">
                 <li>
@@ -210,11 +451,11 @@
                 </li>
                 <li>
                   <span class="check-icon is-no" aria-hidden="true">✗</span>
-                  No idea when a React prop, slot, or CSS token is renamed in code
+                  No idea when a component prop, slot, or design token changes in code
                 </li>
                 <li>
                   <span class="check-icon is-no" aria-hidden="true">✗</span>
-                  Cannot measure if Claude, Gemini, or GPT outputs valid components
+                  Cannot verify whether Claude, Gemini, or GPT actually obeys brand rules
                 </li>
               </ul>
             </article>
@@ -223,8 +464,8 @@
               <span class="card-kicker">Local Dev Querying</span>
               <h3 class="card-title">Storybook MCP (@storybook/addon-mcp)</h3>
               <p class="card-desc">
-                Lets local agents query component stories on demand, but centers on React and
-                requires a live local dev server rather than a CI gate.
+                Helpful for developers querying component stories on a local laptop, but requires a
+                running dev server and cannot enforce brand or quality gates in CI.
               </p>
               <ul class="check-list">
                 <li>
@@ -237,17 +478,17 @@
                 </li>
                 <li>
                   <span class="check-icon is-no" aria-hidden="true">✗</span>
-                  Doesn't lint AGENTS.md drift or score behavioral compliance in CI
+                  Doesn't catch stale AGENTS.md docs or gate off-brand PRs in CI
                 </li>
               </ul>
             </article>
 
             <article class="card card-featured">
-              <span class="card-kicker">Code-to-Context Drift + Behavioral Eval</span>
+              <span class="card-kicker">Drift Protection + Behavioral PR Gate</span>
               <h3 class="card-title">ds-linter (CLI + CI Eval Harness)</h3>
               <p class="card-desc">
-                Compares source-of-truth manifests directly against agent context files and grades
-                agent-generated UI deterministically on every PR.
+                Connects live code and design tokens directly to agent docs and grades AI-generated
+                UI deterministically on every pull request—protecting brand and code together.
               </p>
               <ul class="check-list">
                 <li>
@@ -256,11 +497,11 @@
                 </li>
                 <li>
                   <span class="check-icon is-yes" aria-hidden="true">✓</span>
-                  Grades generated code via tsc, AST &amp; PostCSS — zero LLM-as-a-judge
+                  Grades AI output objectively via tsc, AST &amp; PostCSS — zero LLM-as-a-judge
                 </li>
                 <li>
                   <span class="check-icon is-yes" aria-hidden="true">✓</span>
-                  Compiles lean, managed <code>AGENTS.md</code> blocks &amp; runs in your CI
+                  Auto-compiles lean <code>AGENTS.md</code> blocks &amp; runs safely inside your CI
                 </li>
               </ul>
             </article>
@@ -268,16 +509,16 @@
         </div>
       </section>
 
-      <!-- 4. How It Works — Interactive 3-Stage Architecture Explorer -->
+      <!-- 5. How It Works — Interactive 3-Stage Architecture Explorer -->
       <section class="section" id="how-it-works">
         <div class="container">
           <div class="section-header">
-            <span class="section-eyebrow">02 · Under the Hood</span>
-            <h2 class="section-title">One canonical contract. Zero framework coupling.</h2>
+            <span class="section-eyebrow">03 · How It Works</span>
+            <h2 class="section-title">One canonical contract. Zero guesswork.</h2>
             <p class="section-lead">
-              <code>ComponentContract</code> (v1.0.0) is the sole intermediate representation.
-              Ingestors normalize source truth; grading rules and compilers consume only the
-              contract.
+              Whether you lead a product org, maintain design tokens, or architect frontend
+              platforms, the pipeline is transparent: read real source truth, build one shared
+              <code>ComponentContract</code> (v1.0.0), and grade every PR objectively.
             </p>
           </div>
 
@@ -296,8 +537,8 @@
               aria-controls="arch-panel"
             >
               <span class="stage-num">STAGE 01</span>
-              <span class="stage-name">Ingest Source Truth</span>
-              <span class="stage-brief">CEM, React TypeScript AST &amp; W3C DTCG / CSS tokens</span>
+              <span class="stage-name">Read your real components &amp; design tokens</span>
+              <span class="stage-brief">Ingests CEM, React TypeScript AST &amp; W3C DTCG / CSS tokens</span>
             </button>
 
             <button
@@ -310,8 +551,8 @@
               aria-controls="arch-panel"
             >
               <span class="stage-num">STAGE 02</span>
-              <span class="stage-name">Normalize to ComponentContract</span>
-              <span class="stage-brief">Zod v4 schema v1.0.0 + deterministic SHA-256 hash</span>
+              <span class="stage-name">Build one shared contract</span>
+              <span class="stage-brief">Canonical Zod v4 ComponentContract v1.0.0 + SHA-256 hash</span>
             </button>
 
             <button
@@ -324,8 +565,8 @@
               aria-controls="arch-panel"
             >
               <span class="stage-num">STAGE 03</span>
-              <span class="stage-name">Grade Deterministically &amp; Score</span>
-              <span class="stage-brief">tsc gate + TS/parse5 AST + PostCSS → 0–100 scores</span>
+              <span class="stage-name">Score every PR objectively—no AI judges</span>
+              <span class="stage-brief">tsc gate + TS/parse5 AST + PostCSS → transparent 0–100 scores</span>
             </button>
           </div>
 
@@ -335,17 +576,17 @@
         </div>
       </section>
 
-      <!-- 5. Interactive Rules Explorer -->
+      <!-- 6. Interactive Rules Explorer -->
       <section class="section" id="rules">
         <div class="container">
           <div class="section-header">
-            <span class="section-eyebrow">03 · Deterministic Rule Engine</span>
+            <span class="section-eyebrow">04 · Deterministic Rule Engine</span>
             <h2 class="section-title">5 Behavioral Rules + 4 Static Drift Rules.</h2>
             <p class="section-lead">
-              Every diagnostic traces back to a concrete rule in
-              <code>@ds-linter/core</code> with structured <code>symbol</code>,
-              <code>expected</code>, <code>actual</code>, and <code>suggestion</code> fields.
-              Inspect violations side-by-side in React TSX or Web Components HTML.
+              Every rule pairs a plain-English <strong>Design &amp; Business Impact</strong>
+              explanation with exact, deterministic diagnostics in <code>@ds-linter/core</code>.
+              Inspect real violations and compliant fixes side-by-side in React TSX or Web
+              Components HTML.
             </p>
           </div>
 
@@ -418,16 +659,16 @@
         </div>
       </section>
 
-      <!-- 6. How to Use It — Interactive Workflow Tabs -->
+      <!-- 7. How to Use It — Interactive Workflow Tabs -->
       <section class="section" id="cli">
         <div class="container">
           <div class="section-header">
-            <span class="section-eyebrow">04 · Developer &amp; CI Workflows</span>
+            <span class="section-eyebrow">05 · Developer &amp; CI Workflows</span>
             <h2 class="section-title">Adopt locally in 60 seconds. Gate every PR in CI.</h2>
             <p class="section-lead">
-              Start free with the open-core CLI, pipe structured JSON straight into your coding
-              agent for self-healing docs, or run scoped behavioral evals inside your own GitHub
-              Actions runner.
+              Start free with the open-core CLI, let coding agents self-heal stale docs via
+              structured JSON, or enforce behavioral compliance directly inside your own GitHub
+              Actions runner—keeping private code 100% inside your infrastructure.
             </p>
           </div>
 
@@ -486,18 +727,43 @@
         </div>
       </section>
 
-      <!-- 7. Interactive Transparent Scoring Simulator -->
+      <!-- 8. Interactive Transparent Scoring Simulator -->
       <section class="section" id="scoring">
         <div class="container">
           <div class="section-header">
-            <span class="section-eyebrow">05 · Transparent 0–100 Math</span>
-            <h2 class="section-title">No black-box scores. Inspect the exact formulas live.</h2>
+            <span class="section-eyebrow">06 · Transparent 0–100 Math</span>
+            <h2 class="section-title">One transparent 0–100 score everyone trusts.</h2>
             <p class="section-lead">
-              Both scoring functions live in <code>@ds-linter/core</code>, stay strictly bounded
-              <code>[0, 100]</code>, and map cleanly to letter grades
-              <code>A</code> (90–100) through <code>F</code> (0–59). Drag the sliders to verify
-              every edge case.
+              No opaque AI ratings or black-box percentages. Leaders track the top-level grade
+              (<code>94/100 A</code>), designers monitor Token Discipline &amp; Coverage, and
+              developers verify API Adherence &amp; compilation gates. Drag the sliders to inspect
+              every formula live.
             </p>
+          </div>
+
+          <!-- Role Alignment Strip for Scoring -->
+          <div class="score-alignment-strip" aria-label="How each team uses the 0 to 100 score">
+            <div class="alignment-chip is-leaders">
+              <span class="alignment-role">Business Leaders</span>
+              <span class="alignment-desc">
+                Track overall <strong>0–100 Grade (A–F)</strong> across repos to monitor AI
+                readiness &amp; ROI.
+              </span>
+            </div>
+            <div class="alignment-chip is-designers">
+              <span class="alignment-role">Designers</span>
+              <span class="alignment-desc">
+                Monitor <strong>Token Discipline</strong> (brand/theme safety) &amp;
+                <strong>Coverage</strong> (documented craft).
+              </span>
+            </div>
+            <div class="alignment-chip is-developers">
+              <span class="alignment-role">Developers</span>
+              <span class="alignment-desc">
+                Inspect <strong>API Adherence (Rules 1–4)</strong> &amp; the
+                <strong>tsc Compilation Gate</strong> on every PR.
+              </span>
+            </div>
           </div>
 
           <div class="simulator-shell">
@@ -539,16 +805,17 @@
         </div>
       </section>
 
-      <!-- 8. Agent-Readiness Leaderboard Preview -->
+      <!-- 9. Agent-Readiness Leaderboard Preview -->
       <section class="section" id="leaderboard">
         <div class="container">
           <div class="section-header">
-            <span class="section-eyebrow">06 · Phase 1 Benchmark Corpus</span>
+            <span class="section-eyebrow">07 · Phase 1 Benchmark Corpus</span>
             <h2 class="section-title">Agent-Readiness Leaderboard Preview.</h2>
             <p class="section-lead">
-              We evaluate 5 standardized enterprise UI patterns (data table with actions, validated
-              form, destructive modal, filterable toolbar, tabbed settings panel) comparing baseline
-              docs vs. compiled <code>ComponentContract</code> context.
+              We benchmark 5 real enterprise UI tasks (data table with actions, validated form,
+              destructive modal, filterable toolbar, tabbed settings panel)—giving leaders and
+              design-system teams concrete proof of the <strong>+42 pt average lift</strong> when
+              moving from manual docs to compiled <code>ComponentContract</code> context.
             </p>
           </div>
 
@@ -615,7 +882,7 @@
                   <th scope="col">Design System</th>
                   <th scope="col">Framework</th>
                   <th scope="col">Baseline</th>
-                  <th scope="col">Compiled</th>
+                  <th scope="col">Agent-Ready Badge</th>
                   <th scope="col">Lift</th>
                   <th scope="col">Top Hallucination Trap</th>
                 </tr>
@@ -624,6 +891,151 @@
                 <!-- Hydrated by app.js -->
               </tbody>
             </table>
+          </div>
+
+          <!-- Interactive OSS Leaderboard Submission & Free Badge Builder -->
+          <div
+            class="oss-builder-card"
+            id="oss-badge-builder"
+            aria-labelledby="oss-builder-title"
+          >
+            <div class="oss-builder-header">
+              <div>
+                <span class="badge badge-emerald">Free OSS Badge · Self-Serve Submission</span>
+                <h3 class="oss-builder-title" id="oss-builder-title">
+                  Submit Your OSS Repo &amp; Get a Free Badge
+                </h3>
+                <p class="oss-builder-lead">
+                  Preview your <code>Agent-Ready: XX/100</code> SVG badge, copy the README
+                  Markdown or local CLI command, and open a pre-filled submission issue on GitHub.
+                </p>
+              </div>
+              <div class="oss-builder-preview-chip" id="oss-badge-tier-pill">
+                <!-- Hydrated by app.js -->
+              </div>
+            </div>
+
+            <div class="oss-builder-grid">
+              <!-- Left column: Builder Inputs -->
+              <div class="oss-builder-form">
+                <div class="oss-field">
+                  <label class="control-label" for="oss-repo-name">Repository Name</label>
+                  <input
+                    id="oss-repo-name"
+                    class="oss-input"
+                    type="text"
+                    value="Primer React"
+                    placeholder="e.g. Primer React"
+                    autocomplete="off"
+                  />
+                </div>
+
+                <div class="oss-field">
+                  <label class="control-label" for="oss-repo-url">GitHub Repo URL</label>
+                  <input
+                    id="oss-repo-url"
+                    class="oss-input"
+                    type="url"
+                    value="https://github.com/primer/react"
+                    placeholder="https://github.com/owner/repo"
+                    autocomplete="off"
+                  />
+                </div>
+
+                <div class="oss-field">
+                  <label class="control-label" for="oss-repo-framework">Framework</label>
+                  <select id="oss-repo-framework" class="oss-select">
+                    <option value="React" selected>React</option>
+                    <option value="Web Components">Web Components</option>
+                    <option value="Mixed">Mixed (React + Web Components)</option>
+                  </select>
+                </div>
+
+                <div class="control-card oss-score-card">
+                  <div class="control-header">
+                    <label class="control-label" for="oss-repo-score">
+                      Current Score Preview
+                    </label>
+                    <span class="control-value" id="oss-repo-score-val">94 / 100 (A)</span>
+                  </div>
+                  <input
+                    id="oss-repo-score"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="94"
+                  />
+                  <div class="oss-tier-legend" aria-hidden="true">
+                    <span class="tier-dot is-emerald">≥90 Emerald</span>
+                    <span class="tier-dot is-cyan">80–89 Cyan</span>
+                    <span class="tier-dot is-amber">70–79 Amber</span>
+                    <span class="tier-dot is-rose">&lt;70 Rose</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right column: Live Badge Preview, Snippets & GitHub CTA -->
+              <div class="oss-builder-output">
+                <div class="oss-output-block">
+                  <div class="oss-output-header">
+                    <span class="oss-output-label">1. Live SVG Badge Preview</span>
+                    <span class="oss-output-meta" id="oss-preview-repo-meta">
+                      Primer React · React
+                    </span>
+                  </div>
+                  <div class="oss-badge-stage" id="oss-badge-preview" aria-live="polite">
+                    <!-- Hydrated by app.js -->
+                  </div>
+                </div>
+
+                <div class="oss-output-block">
+                  <div class="oss-output-header">
+                    <span class="oss-output-label">2. README Badge Markdown</span>
+                    <button
+                      type="button"
+                      class="copy-btn"
+                      id="oss-copy-markdown"
+                      data-copy=""
+                    >
+                      Copy Markdown
+                    </button>
+                  </div>
+                  <pre class="oss-snippet"><code id="oss-markdown-code"></code></pre>
+                </div>
+
+                <div class="oss-output-block">
+                  <div class="oss-output-header">
+                    <span class="oss-output-label">3. Generate Badge Locally via CLI</span>
+                    <button
+                      type="button"
+                      class="copy-btn"
+                      id="oss-copy-cli"
+                      data-copy="npx ds-lint badge --out agent-readiness-badge.svg"
+                    >
+                      Copy CLI Cmd
+                    </button>
+                  </div>
+                  <pre class="oss-snippet"><code id="oss-cli-code">npx ds-lint badge --out agent-readiness-badge.svg</code></pre>
+                </div>
+
+                <div class="oss-submit-row">
+                  <a
+                    id="oss-github-submit"
+                    class="btn btn-primary"
+                    href="https://github.com/schmalaa/ds-linter/issues/new"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open Leaderboard Submission on GitHub
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                  <span class="oss-submit-hint">
+                    Pre-fills a GitHub issue with your structured JSON payload.
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="byok-callout">
@@ -646,17 +1058,42 @@
         </div>
       </section>
 
-      <!-- 9. Pricing Section (Per-Repo, Not Per-Seat) -->
+      <!-- 10. Pricing Section (Per-Repo, Not Per-Seat) -->
       <section class="section" id="pricing">
         <div class="container">
           <div class="section-header">
-            <span class="section-eyebrow">07 · Simple Per-Repo Pricing</span>
+            <span class="section-eyebrow">08 · Simple Per-Repo Pricing</span>
             <h2 class="section-title">Priced per repository, never per seat.</h2>
             <p class="section-lead">
-              Design system teams are famously lean—typically 2 to 8 engineers supporting hundreds
-              of product developers. Per-seat pricing punishes growth; per-repo pricing aligns
-              directly with the component libraries you protect.
+              Design system teams are famously lean—typically 2 to 8 people supporting hundreds of
+              product engineers and designers. Per-seat pricing punishes adoption; flat per-repo
+              pricing makes CFO and security sign-off effortless.
             </p>
+          </div>
+
+          <!-- Executive / Buyer Assurance Strip -->
+          <div class="buyer-assurance-grid" aria-label="Procurement and security assurances">
+            <div class="assurance-item">
+              <span class="assurance-tag is-violet">Predictable Budget</span>
+              <p>
+                <strong>Flat per-repo rate:</strong> Cover 10 or 500 product engineers for the same
+                <code>$99/mo</code>—zero seat counting or surprise overages.
+              </p>
+            </div>
+            <div class="assurance-item">
+              <span class="assurance-tag is-emerald">In-VPC CI Security</span>
+              <p>
+                <strong>Private code stays private:</strong> Checks execute inside your own GitHub
+                Actions or self-hosted enterprise runners.
+              </p>
+            </div>
+            <div class="assurance-item">
+              <span class="assurance-tag is-cyan">Zero Vendor Lock-In</span>
+              <p>
+                <strong>Open-core foundation:</strong> The local CLI and canonical
+                <code>ComponentContract</code> JSON Schema are free forever.
+              </p>
+            </div>
           </div>
 
           <div class="pricing-banner">
@@ -701,7 +1138,7 @@
               </div>
               <p class="card-desc">
                 Automated behavioral compliance evals on every PR—scoped only to changed components
-                for fast, predictable CI runs.
+                for fast, predictable CI runs across unlimited contributors.
               </p>
               <ul class="pricing-features">
                 <li>GitHub Action PR gate + rich PR compliance comments</li>
@@ -740,7 +1177,7 @@
       </section>
     </main>
 
-    <!-- 10. Footer -->
+    <!-- 11. Footer -->
     <footer class="site-footer">
       <div class="container">
         <div class="footer-grid">
@@ -767,13 +1204,15 @@
             </a>
             <p class="card-desc" style="max-width: 360px">
               Agent-Readiness CI/CD Suite &amp; Deterministic Eval Harness for Design Systems.
-              Built on TypeScript, Zod v4, parse5, and PostCSS.
+              Built for leaders, designers, and engineers on TypeScript, Zod v4, parse5, and
+              PostCSS.
             </p>
           </div>
 
           <div class="footer-col">
             <h4>Product</h4>
             <ul class="footer-links">
+              <li><a href="#for-teams">For Teams</a></li>
               <li><a href="#how-it-works">How It Works</a></li>
               <li><a href="#rules">Deterministic Rules</a></li>
               <li><a href="#cli">CLI &amp; CI Workflows</a></li>

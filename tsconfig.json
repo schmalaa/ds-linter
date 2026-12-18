@@ -4,6 +4,7 @@
     { "path": "./packages/core" },
     { "path": "./packages/eval" },
     { "path": "./packages/cli" },
-    { "path": "./benchmarks" }
+    { "path": "./benchmarks" },
+    { "path": "./apps/dashboard" }
   ]
 }

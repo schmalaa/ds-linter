@@ -125,144 +125,638 @@ function initMobileNav() {
 }
 
 /* --------------------------------------------------------------------------
-   3. Hero Interactive Before / After Terminal & PR Report Widget
+   3. Hero 3-Persona Lens Switcher + Interactive Before / After Showcase
    -------------------------------------------------------------------------- */
 
-const DEMO_STATES = {
-  before: {
-    command: 'npx ds-lint check --pr #418',
-    score: 58,
-    grade: 'F',
-    statusClass: 'is-fail',
-    summaryTitle: 'PR #418 · Static Drift & Scoped Behavioral Eval',
-    summarySub: 'Context Health: 58/100 (F) · Behavioral Compliance dropped 96% → 58%',
-    diagnostics: [
-      {
-        level: 'error',
-        rule: 'behavioral/hallucinated-prop',
-        loc: 'eval/destructive-modal.tsx:14',
-        msg: 'Unknown prop "size" on <Button>. Model hallucinated size="lg" in 3/5 runs.',
-        fix: 'Fix: Contract declares scale: "s" | "m" | "l" → use scale="l".',
-      },
-      {
-        level: 'error',
-        rule: 'drift/invalid-code-example',
-        loc: 'AGENTS.md:42 (fenced tsx block)',
-        msg: 'Example uses deprecated prop size="lg" removed in @acme/ds@4.2.0.',
-        fix: 'Fix: Run `npx ds-lint compile` to refresh managed API block.',
-      },
-      {
-        level: 'warn',
-        rule: 'behavioral/raw-style-bypass',
-        loc: 'eval/destructive-modal.tsx:19',
-        msg: 'Hardcoded color "#dc2626" bypasses design system color tokens.',
-        fix: 'Fix: Replace with var(--ds-color-danger-600).',
-      },
+const HERO_PERSONAS = {
+  leaders: {
+    badgeClass: 'badge-violet',
+    badgeText: 'Business Leaders · Executive ROI & Governance',
+    viewTag: 'Executive PR Impact',
+    titleHtml:
+      'Protect your design system ROI in the era of <span class="accent is-leaders">AI-generated UI</span>.',
+    subtitleHtml:
+      'AI tools quietly erode multi-million-dollar design systems when coding agents invent off-brand styles and broken components. <strong>ds-linter</strong> enforces brand consistency automatically inside your own CI—<strong>zero VPC exposure</strong> and flat per-repo pricing.',
+    actionsHtml: `
+      <a class="btn btn-primary" href="#pricing">Compare Per-Repo Pricing ($99/mo)</a>
+      <a class="btn btn-leaders-cta" href="#leaderboard">View Benchmark Lift</a>
+    `,
+    stats: [
+      { value: '58 → 100', label: 'Executive AI Readiness Trend' },
+      { value: '$99/mo', label: 'Flat Per-Repo — Never Per-Seat' },
+      { value: '0 bytes', label: 'Source Code Leaving Your VPC' },
     ],
-    footerLeft: '✗ 2 blocking errors · 1 warning · Exit code 1',
-    footerRight: 'Suggested patch ready for AGENTS.md',
+    beforeLabel: 'Before (At Risk — 58/100)',
+    afterLabel: 'After (Protected — 100/100)',
+    states: {
+      before: {
+        score: 58,
+        grade: 'F',
+        statusClass: 'is-fail',
+        summaryTitle: 'Executive PR Impact Brief · Checkout Redesign PR #418',
+        summarySub: 'Why AI tools quietly erode your design system investment before release',
+        kpis: [
+          { label: 'Est. Design & QA Rework', value: '6.5 hrs / PR', tone: 'is-fail' },
+          { label: 'Brand Readiness Score', value: '58 / 100 (F)', tone: 'is-fail' },
+          { label: 'VPC Code Exposure', value: '0% (In-CI)', tone: 'is-pass' },
+        ],
+        items: [
+          {
+            level: 'error',
+            tag: 'ROI Erosion',
+            meta: 'Off-brand UI',
+            title: 'AI bypassed approved brand tokens with raw color & spacing overrides.',
+            detail:
+              'Impact: Breaks dark mode & visual consistency—forcing extra design QA cycles across product squads.',
+          },
+          {
+            level: 'error',
+            tag: 'Rework Cost',
+            meta: 'Stale context',
+            title: 'Deprecated component API copied from outdated internal guidelines.',
+            detail:
+              'Impact: Silent UI regressions slip into staging when 100+ engineers rely on unverified AI docs.',
+          },
+          {
+            level: 'warn',
+            tag: 'Procurement',
+            meta: 'Predictable spend',
+            title: 'Without automated CI guardrails, visual debt compounds on every sprint.',
+            detail:
+              'Alternative: Flat $99/mo per repo protects unlimited engineers inside your own CI runner.',
+          },
+        ],
+        footerLeft: '✗ High rework risk caught before merge',
+        footerRight: 'Runs inside your CI · Zero VPC exposure',
+      },
+      after: {
+        score: 100,
+        grade: 'A',
+        statusClass: 'is-pass',
+        summaryTitle: 'Executive PR Impact Brief · Checkout Redesign PR #418',
+        summarySub: 'Executive readiness verified · 58/100 → 100/100 across Claude, Gemini & GPT',
+        kpis: [
+          { label: 'Design & QA Rework', value: '0 hrs', tone: 'is-pass' },
+          { label: 'Brand Readiness Score', value: '100 / 100 (A)', tone: 'is-pass' },
+          { label: 'Predictable Cost', value: '$99/mo / repo', tone: 'is-cyan' },
+        ],
+        items: [
+          {
+            level: 'pass',
+            tag: 'ROI Protected',
+            meta: '100% On-Brand',
+            title: 'Every AI-generated component matches approved brand tokens and APIs.',
+            detail:
+              'Outcome: Protects your multi-year design system investment while keeping AI delivery velocity high.',
+          },
+          {
+            level: 'pass',
+            tag: 'Zero VPC Risk',
+            meta: 'In-Runner CI',
+            title:
+              'Deterministic checks run entirely inside your GitHub Actions or self-hosted VPC.',
+            detail:
+              'Outcome: Proprietary source code and design tokens never leave your security perimeter.',
+          },
+          {
+            level: 'pass',
+            tag: 'Scale Affordably',
+            meta: 'Per-Repo Pricing',
+            title:
+              'One flat $99/mo repository tier covers 100+ product engineers—no per-seat bloat.',
+            detail:
+              'Outcome: Clear 0–100 executive trendlines for VPs of Engineering, Design, and Product.',
+          },
+        ],
+        footerLeft: '✓ Ready to ship · 58 → 100 Readiness Lift',
+        footerRight: 'Predictable $99/mo per repo · Auditable CI score',
+      },
+    },
   },
-  after: {
-    command: 'npx ds-lint compile && npx ds-lint check --pr #418',
-    score: 100,
-    grade: 'A',
-    statusClass: 'is-pass',
-    summaryTitle: 'PR #418 · Compiled Managed Context Verified',
-    summarySub: 'Context Health: 100/100 (A) · Behavioral Compliance: 100/100 (3/3 models)',
-    diagnostics: [
-      {
-        level: 'pass',
-        rule: 'drift/sync-verified',
-        loc: 'AGENTS.md (<!-- ds-lint:start -->)',
-        msg: 'Managed contract block matches ComponentContract SHA-256 (9a4f2c1e).',
-        fix: 'Token budget: 2,840 / 4,000 soft limit (Conciseness: 100/100).',
-      },
-      {
-        level: 'pass',
-        rule: 'behavioral/api-adherence',
-        loc: 'tsc + TS/parse5 AST · 5/5 tasks',
-        msg: '0 hallucinated props, 0 invalid enums, 0 missing required props, 0 bad slots/events.',
-        fix: 'All models generated <Button variant="danger" scale="l"> cleanly.',
-      },
-      {
-        level: 'pass',
-        rule: 'behavioral/token-discipline',
-        loc: 'PostCSS token gate · 18 declarations',
-        msg: '100% of color and spacing styles resolve to var(--ds-*) tokens.',
-        fix: 'Zero raw hex literals or arbitrary px values detected.',
-      },
+
+  designers: {
+    badgeClass: 'badge-coral',
+    badgeText: 'Designers · Visual Craft & Token Fidelity',
+    viewTag: 'Token & Visual Audit',
+    titleHtml:
+      'Keep every AI-generated screen true to your <span class="accent is-designers">tokens &amp; craft</span>.',
+    subtitleHtml:
+      'Stop spending design reviews catching raw hex codes, broken dark mode, and invented button sizes. <strong>ds-linter</strong> audits color swatches, spacing scales, and component anatomy automatically—and keeps <code>DESIGN.md</code> &amp; <code>AGENTS.md</code> synced with zero manual doc maintenance.',
+    actionsHtml: `
+      <a class="btn btn-primary" href="#rules">Inspect Token &amp; Craft Rules</a>
+      <a class="btn btn-designers-cta" href="#scoring">Preview Token Discipline Score</a>
+    `,
+    stats: [
+      { value: '100%', label: 'Semantic Color & Spacing Token Fidelity' },
+      { value: 'Auto-Sync', label: 'DESIGN.md & AGENTS.md Stay Current' },
+      { value: '0px / 1px', label: 'Smart Hairline Exemptions Built In' },
     ],
-    footerLeft: '✓ 0 errors · 0 warnings · Exit code 0',
-    footerRight: 'PR Check Passed · Cached by contract hash',
+    beforeLabel: 'Before (Token Drift — 58/100)',
+    afterLabel: 'After (Token-True — 100/100)',
+    states: {
+      before: {
+        score: 58,
+        grade: 'F',
+        statusClass: 'is-fail',
+        summaryTitle: 'Visual Design & Token Fidelity Audit · Destructive Modal',
+        summarySub: '3 off-brand visual deviations caught before design review',
+        audits: [
+          {
+            kind: 'color',
+            level: 'error',
+            category: 'Color Token Bypass',
+            badSwatch: '#ff0000',
+            badLabel: '#ff0000 (raw hex)',
+            goodSwatch: '#dc2626',
+            goodLabel: 'var(--color-danger)',
+            note: 'Raw hex bypasses semantic danger palette—breaks dark mode and WCAG AA contrast.',
+          },
+          {
+            kind: 'spacing',
+            level: 'warn',
+            category: 'Spacing & Typography Check',
+            badValue: 'padding: 24px',
+            goodValue: 'padding: var(--space-lg)',
+            note: 'Hardcoded pixel override drifts off your 8pt spacing scale on compact viewports.',
+          },
+          {
+            kind: 'anatomy',
+            level: 'error',
+            category: 'Variant & Anatomy Drift',
+            badValue: 'size="lg"',
+            goodValue: 'scale="l"',
+            note: 'AI invented an unapproved Figma/code variant prop from stale DESIGN.md prose.',
+          },
+        ],
+        syncBanner:
+          'DESIGN.md & AGENTS.md drifted from v4.2 tokens — run auto-sync instead of manual doc edits.',
+        footerLeft: '✗ 3 visual fidelity regressions blocked',
+        footerRight: 'Zero manual DESIGN.md upkeep needed',
+      },
+      after: {
+        score: 100,
+        grade: 'A',
+        statusClass: 'is-pass',
+        summaryTitle: 'Visual Design & Token Fidelity Audit · Destructive Modal',
+        summarySub: 'All color swatches, spacing tokens & component variants match Figma & code',
+        audits: [
+          {
+            kind: 'color-pass',
+            level: 'pass',
+            category: 'Semantic Color Tokens Bound',
+            swatches: [
+              { hex: '#dc2626', token: '--color-danger' },
+              { hex: '#18181b', token: '--surface-elevated' },
+              { hex: '#f8fafc', token: '--text-on-danger' },
+            ],
+            note: '100% semantic token coverage—automatically adapts across light, dark & high-contrast themes.',
+          },
+          {
+            kind: 'spacing-pass',
+            level: 'pass',
+            category: 'Spacing & Typography Scale Verified',
+            tokens: ['var(--space-lg)', 'var(--radius-md)', 'var(--font-label-md)'],
+            note: 'Zero arbitrary px literals; 0px and 1px hairline borders intelligently preserved.',
+          },
+          {
+            kind: 'anatomy-pass',
+            level: 'pass',
+            category: 'Approved Anatomy + Auto-Synced Docs',
+            approved: '<Button variant="danger" scale="l">',
+            note: 'DESIGN.md and AGENTS.md token tables regenerated cleanly without touching design prose.',
+          },
+        ],
+        syncBanner:
+          'DESIGN.md & AGENTS.md auto-synced to live W3C DTCG & CSS tokens (100/100 Coverage).',
+        footerLeft: '✓ 100% Token Discipline · Theme & dark-mode safe',
+        footerRight: 'DESIGN.md / AGENTS.md auto-synced',
+      },
+    },
+  },
+
+  developers: {
+    badgeClass: 'badge-cyan',
+    badgeText: 'Developers · Open-Core CLI + Deterministic Eval Harness',
+    viewTag: 'CLI & PR Diff',
+    titleHtml:
+      'Stop coding agents from <span class="accent is-developers">hallucinating</span> your design system.',
+    subtitleHtml:
+      '<strong>ds-linter</strong> verifies <strong>Code-to-Context Drift</strong> in your <code>AGENTS.md</code> and grades AI-generated UI for <strong>Behavioral Compliance</strong> using <code>tsc</code>, AST, and PostCSS against your real component contracts. <strong>Zero LLM-as-a-judge.</strong>',
+    actionsHtml: `
+      <div class="command-pill" role="group" aria-label="Quick run CLI command">
+        <span class="command-pill-text">
+          <span class="command-pill-prompt" aria-hidden="true">$</span>npx ds-lint check
+        </span>
+        <button
+          type="button"
+          class="copy-btn"
+          data-copy="npx ds-lint check"
+          aria-label="Copy npx ds-lint check"
+        >
+          Copy
+        </button>
+      </div>
+      <a class="btn btn-accent" href="#scoring">Try Scoring Simulator</a>
+    `,
+    stats: [
+      { value: '100%', label: 'Deterministic AST + tsc + PostCSS' },
+      { value: '5 + 4', label: 'Behavioral & Static Drift Rules' },
+      { value: '--format json', label: 'Agent Self-Healing Diagnostics' },
+    ],
+    beforeLabel: 'Before (Drifted — 58/100)',
+    afterLabel: 'After (Compiled — 100/100)',
+    states: {
+      before: {
+        command: 'npx ds-lint check --pr #418 --format json',
+        score: 58,
+        grade: 'F',
+        statusClass: 'is-fail',
+        summaryTitle: 'PR #418 · Static Drift & Scoped Behavioral Eval',
+        summarySub: 'Context Health: 58/100 (F) · Behavioral Compliance dropped 96% → 58%',
+        diagnostics: [
+          {
+            level: 'error',
+            rule: 'behavioral/hallucinated-prop',
+            loc: 'eval/destructive-modal.tsx:14',
+            msg: 'Unknown prop "size" on <Button>. Model hallucinated size="lg" in 3/5 runs.',
+            fix: 'Fix: Contract declares scale: "s" | "m" | "l" → use scale="l".',
+          },
+          {
+            level: 'error',
+            rule: 'drift/invalid-code-example',
+            loc: 'AGENTS.md:42 (fenced tsx block)',
+            msg: 'Example uses deprecated prop size="lg" removed in @acme/ds@4.2.0.',
+            fix: 'Fix: Run `npx ds-lint compile` or pipe `--format json` to auto-heal.',
+          },
+          {
+            level: 'warn',
+            rule: 'behavioral/raw-style-bypass',
+            loc: 'eval/destructive-modal.tsx:19',
+            msg: 'Hardcoded color "#dc2626" bypasses design system color tokens.',
+            fix: 'Fix: Replace with var(--ds-color-danger-600).',
+          },
+        ],
+        footerLeft: '✗ 2 blocking errors · 1 warning · Exit code 1',
+        footerRight: '--format json ready for agent self-healing',
+      },
+      after: {
+        command: 'npx ds-lint compile && npx ds-lint check --pr #418',
+        score: 100,
+        grade: 'A',
+        statusClass: 'is-pass',
+        summaryTitle: 'PR #418 · Compiled Managed Context Verified',
+        summarySub: 'Context Health: 100/100 (A) · Behavioral Compliance: 100/100 (3/3 models)',
+        diagnostics: [
+          {
+            level: 'pass',
+            rule: 'drift/sync-verified',
+            loc: 'AGENTS.md (<!-- ds-lint:start -->)',
+            msg: 'Managed contract block matches ComponentContract SHA-256 (9a4f2c1e).',
+            fix: 'Token budget: 2,840 / 4,000 soft limit (Conciseness: 100/100).',
+          },
+          {
+            level: 'pass',
+            rule: 'behavioral/api-adherence',
+            loc: 'tsc + TS/parse5 AST · 5/5 tasks',
+            msg: '0 hallucinated props, 0 invalid enums, 0 missing required props, 0 bad slots/events.',
+            fix: 'All models generated <Button variant="danger" scale="l"> cleanly.',
+          },
+          {
+            level: 'pass',
+            rule: 'behavioral/token-discipline',
+            loc: 'PostCSS token gate · 18 declarations',
+            msg: '100% of color and spacing styles resolve to var(--ds-*) tokens.',
+            fix: 'Zero raw hex literals or arbitrary px values detected.',
+          },
+        ],
+        footerLeft: '✓ 0 errors · 0 warnings · Exit code 0',
+        footerRight: 'PR Check Passed · Cached by contract hash',
+      },
+    },
   },
 };
 
+function renderLeadersDemoPanel(data) {
+  const kpisHtml = data.kpis
+    .map(
+      (kpi) => `
+        <div class="exec-kpi-tile">
+          <span class="exec-kpi-label">${escapeHtml(kpi.label)}</span>
+          <span class="exec-kpi-val ${escapeHtml(kpi.tone)}">${escapeHtml(kpi.value)}</span>
+        </div>
+      `,
+    )
+    .join('');
+
+  const rowsHtml = data.items
+    .map((item) => {
+      const cls =
+        item.level === 'error' ? 'is-error' : item.level === 'warn' ? 'is-warn' : 'is-pass';
+      return `
+        <div class="diag-row ${cls}">
+          <div class="diag-top">
+            <span class="diag-rule ${cls}">${escapeHtml(item.tag)}</span>
+            <span class="diag-loc">${escapeHtml(item.meta)}</span>
+          </div>
+          <div class="diag-msg is-prose">${escapeHtml(item.title)}</div>
+          <div class="diag-fix is-prose">${escapeHtml(item.detail)}</div>
+        </div>
+      `;
+    })
+    .join('');
+
+  return `
+    <div class="demo-score-header">
+      <div class="demo-score-meta">
+        <span class="demo-score-title">${escapeHtml(data.summaryTitle)}</span>
+        <span class="demo-score-sub">${escapeHtml(data.summarySub)}</span>
+      </div>
+      <span class="demo-score-pill ${data.statusClass}">
+        ${data.score}/100 (${escapeHtml(data.grade)})
+      </span>
+    </div>
+
+    <div
+      class="health-bar-track"
+      role="progressbar"
+      aria-valuenow="${data.score}"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-label="Executive Readiness Score"
+    >
+      <div class="health-bar-fill ${data.statusClass}" style="width: ${data.score}%"></div>
+    </div>
+
+    <div class="exec-kpi-grid">${kpisHtml}</div>
+
+    <div class="terminal-lines">${rowsHtml}</div>
+
+    <div class="demo-pr-footer">
+      <span>${escapeHtml(data.footerLeft)}</span>
+      <span class="footer-accent-violet">${escapeHtml(data.footerRight)}</span>
+    </div>
+  `;
+}
+
+function renderDesignersDemoPanel(data) {
+  const rowsHtml = data.audits
+    .map((audit) => {
+      const cls =
+        audit.level === 'error' ? 'is-error' : audit.level === 'warn' ? 'is-warn' : 'is-pass';
+
+      let visualHtml = '';
+      if (audit.kind === 'color') {
+        visualHtml = `
+          <div class="token-compare-row">
+            <span class="token-chip is-bad">
+              <span class="swatch-dot" style="background: ${escapeHtml(audit.badSwatch)};" aria-hidden="true"></span>
+              ${escapeHtml(audit.badLabel)}
+            </span>
+            <span class="token-arrow" aria-hidden="true">→</span>
+            <span class="token-chip is-good">
+              <span class="swatch-dot" style="background: ${escapeHtml(audit.goodSwatch)};" aria-hidden="true"></span>
+              ${escapeHtml(audit.goodLabel)}
+            </span>
+          </div>
+        `;
+      } else if (audit.kind === 'spacing' || audit.kind === 'anatomy') {
+        visualHtml = `
+          <div class="token-compare-row">
+            <span class="token-chip is-bad">${escapeHtml(audit.badValue)}</span>
+            <span class="token-arrow" aria-hidden="true">→</span>
+            <span class="token-chip is-good">${escapeHtml(audit.goodValue)}</span>
+          </div>
+        `;
+      } else if (audit.kind === 'color-pass') {
+        const swatchesHtml = audit.swatches
+          .map(
+            (s) => `
+              <span class="token-chip is-good">
+                <span class="swatch-dot" style="background: ${escapeHtml(s.hex)};" aria-hidden="true"></span>
+                ${escapeHtml(s.token)}
+              </span>
+            `,
+          )
+          .join('');
+        visualHtml = `<div class="token-compare-row">${swatchesHtml}</div>`;
+      } else if (audit.kind === 'spacing-pass') {
+        const tokensHtml = audit.tokens
+          .map((tok) => `<span class="token-chip is-good">${escapeHtml(tok)}</span>`)
+          .join('');
+        visualHtml = `<div class="token-compare-row">${tokensHtml}</div>`;
+      } else if (audit.kind === 'anatomy-pass') {
+        visualHtml = `
+          <div class="token-compare-row">
+            <span class="token-chip is-good">${escapeHtml(audit.approved)}</span>
+          </div>
+        `;
+      }
+
+      const statusLabel =
+        audit.level === 'error' ? 'Flagged' : audit.level === 'warn' ? 'Warning' : 'Verified';
+
+      return `
+        <div class="diag-row ${cls}">
+          <div class="diag-top">
+            <span class="diag-rule ${cls}">${escapeHtml(audit.category)}</span>
+            <span class="diag-loc">${escapeHtml(statusLabel)}</span>
+          </div>
+          ${visualHtml}
+          <div class="diag-fix is-prose">${escapeHtml(audit.note)}</div>
+        </div>
+      `;
+    })
+    .join('');
+
+  const syncClass = data.statusClass === 'is-pass' ? 'is-synced' : 'is-drifted';
+
+  return `
+    <div class="demo-score-header">
+      <div class="demo-score-meta">
+        <span class="demo-score-title">${escapeHtml(data.summaryTitle)}</span>
+        <span class="demo-score-sub">${escapeHtml(data.summarySub)}</span>
+      </div>
+      <span class="demo-score-pill ${data.statusClass}">
+        ${data.score}/100 (${escapeHtml(data.grade)})
+      </span>
+    </div>
+
+    <div
+      class="health-bar-track"
+      role="progressbar"
+      aria-valuenow="${data.score}"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-label="Visual and Token Fidelity Score"
+    >
+      <div class="health-bar-fill ${data.statusClass}" style="width: ${data.score}%"></div>
+    </div>
+
+    <div class="terminal-lines">${rowsHtml}</div>
+
+    <div class="design-sync-strip ${syncClass}">
+      <span class="design-sync-dot" aria-hidden="true"></span>
+      <span>${escapeHtml(data.syncBanner)}</span>
+    </div>
+
+    <div class="demo-pr-footer">
+      <span>${escapeHtml(data.footerLeft)}</span>
+      <span class="footer-accent-coral">${escapeHtml(data.footerRight)}</span>
+    </div>
+  `;
+}
+
+function renderDevelopersDemoPanel(data) {
+  const rowsHtml = data.diagnostics
+    .map((item) => {
+      const cls =
+        item.level === 'error' ? 'is-error' : item.level === 'warn' ? 'is-warn' : 'is-pass';
+      return `
+        <div class="diag-row ${cls}">
+          <div class="diag-top">
+            <span class="diag-rule ${cls}">${escapeHtml(item.rule)}</span>
+            <span class="diag-loc">${escapeHtml(item.loc)}</span>
+          </div>
+          <div class="diag-msg">${escapeHtml(item.msg)}</div>
+          <div class="diag-fix">${escapeHtml(item.fix)}</div>
+        </div>
+      `;
+    })
+    .join('');
+
+  return `
+    <div class="demo-cmd-line">
+      <span class="demo-cmd-prompt" aria-hidden="true">$</span> ${escapeHtml(data.command)}
+    </div>
+
+    <div class="demo-score-header">
+      <div class="demo-score-meta">
+        <span class="demo-score-title">${escapeHtml(data.summaryTitle)}</span>
+        <span class="demo-score-sub">${escapeHtml(data.summarySub)}</span>
+      </div>
+      <span class="demo-score-pill ${data.statusClass}">
+        ${data.score}/100 (${escapeHtml(data.grade)})
+      </span>
+    </div>
+
+    <div
+      class="health-bar-track"
+      role="progressbar"
+      aria-valuenow="${data.score}"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-label="Context Health Score"
+    >
+      <div class="health-bar-fill ${data.statusClass}" style="width: ${data.score}%"></div>
+    </div>
+
+    <div class="terminal-lines">${rowsHtml}</div>
+
+    <div class="demo-pr-footer">
+      <span>${escapeHtml(data.footerLeft)}</span>
+      <span style="color: var(--cyan);">${escapeHtml(data.footerRight)}</span>
+    </div>
+  `;
+}
+
 function initHeroDemo() {
   const panel = document.getElementById('demo-panel');
-  const buttons = Array.from(document.querySelectorAll('.demo-toggle-btn'));
-  if (!panel || buttons.length === 0) return;
+  const widget = document.getElementById('demo-widget');
+  const viewTag = document.getElementById('demo-view-tag');
+  const lensBadge = document.getElementById('hero-lens-badge');
+  const titleEl = document.getElementById('hero-title');
+  const subtitleEl = document.getElementById('hero-subtitle');
+  const actionsEl = document.getElementById('hero-actions');
+  const proofStripEl = document.getElementById('hero-proof-strip');
+  const beforeBtn = document.getElementById('demo-tab-before');
+  const afterBtn = document.getElementById('demo-tab-after');
+  const personaButtons = Array.from(document.querySelectorAll('[data-persona]'));
+  const stateButtons = Array.from(document.querySelectorAll('.demo-toggle-btn'));
 
-  let activeKey = 'before';
+  if (!panel || stateButtons.length === 0) return;
+
+  const urlLens = new URLSearchParams(window.location.search).get('lens');
+  let activePersona = urlLens && Object.hasOwn(HERO_PERSONAS, urlLens) ? urlLens : 'developers';
+  let activeState = 'before';
 
   const render = () => {
-    const data = DEMO_STATES[activeKey];
-    if (!data) return;
+    const persona = HERO_PERSONAS[activePersona];
+    if (!persona) return;
+    const stateData = persona.states[activeState];
+    if (!stateData) return;
 
-    for (const btn of buttons) {
-      const selected = btn.getAttribute('data-state') === activeKey;
+    for (const btn of personaButtons) {
+      const selected = btn.getAttribute('data-persona') === activePersona;
       btn.setAttribute('aria-selected', selected ? 'true' : 'false');
     }
 
-    const rowsHtml = data.diagnostics
-      .map((item) => {
-        const cls =
-          item.level === 'error' ? 'is-error' : item.level === 'warn' ? 'is-warn' : 'is-pass';
-        return `
-          <div class="diag-row ${cls}">
-            <div class="diag-top">
-              <span class="diag-rule ${cls}">${escapeHtml(item.rule)}</span>
-              <span class="diag-loc">${escapeHtml(item.loc)}</span>
+    for (const btn of stateButtons) {
+      const selected = btn.getAttribute('data-state') === activeState;
+      btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+    }
+
+    if (widget) {
+      widget.setAttribute('data-active-persona', activePersona);
+    }
+    if (viewTag) {
+      viewTag.textContent = persona.viewTag;
+    }
+    if (lensBadge) {
+      lensBadge.className = `badge ${persona.badgeClass}`;
+      lensBadge.textContent = persona.badgeText;
+    }
+    if (titleEl) {
+      titleEl.innerHTML = persona.titleHtml;
+    }
+    if (subtitleEl) {
+      subtitleEl.innerHTML = persona.subtitleHtml;
+    }
+    if (actionsEl) {
+      actionsEl.innerHTML = persona.actionsHtml;
+    }
+    if (proofStripEl) {
+      proofStripEl.innerHTML = persona.stats
+        .map(
+          (stat) => `
+            <div class="proof-stat">
+              <span class="proof-value">${escapeHtml(stat.value)}</span>
+              <span class="proof-label">${escapeHtml(stat.label)}</span>
             </div>
-            <div class="diag-msg">${escapeHtml(item.msg)}</div>
-            <div class="diag-fix">${escapeHtml(item.fix)}</div>
-          </div>
-        `;
-      })
-      .join('');
+          `,
+        )
+        .join('');
+    }
+    if (beforeBtn) {
+      beforeBtn.textContent = persona.beforeLabel;
+    }
+    if (afterBtn) {
+      afterBtn.textContent = persona.afterLabel;
+    }
 
-    panel.innerHTML = `
-      <div style="color: var(--text-muted); margin-bottom: 12px;">
-        <span style="color: var(--emerald);">$</span> ${escapeHtml(data.command)}
-      </div>
-
-      <div class="demo-score-header">
-        <div class="demo-score-meta">
-          <span class="demo-score-title">${escapeHtml(data.summaryTitle)}</span>
-          <span class="demo-score-sub">${escapeHtml(data.summarySub)}</span>
-        </div>
-        <span class="demo-score-pill ${data.statusClass}">
-          ${data.score}/100 (${escapeHtml(data.grade)})
-        </span>
-      </div>
-
-      <div class="health-bar-track" role="progressbar" aria-valuenow="${data.score}" aria-valuemin="0" aria-valuemax="100" aria-label="Context Health Score">
-        <div class="health-bar-fill ${data.statusClass}" style="width: ${data.score}%"></div>
-      </div>
-
-      <div class="terminal-lines">${rowsHtml}</div>
-
-      <div class="demo-pr-footer">
-        <span>${escapeHtml(data.footerLeft)}</span>
-        <span style="color: var(--cyan);">${escapeHtml(data.footerRight)}</span>
-      </div>
-    `;
+    if (activePersona === 'leaders') {
+      panel.innerHTML = renderLeadersDemoPanel(stateData);
+    } else if (activePersona === 'designers') {
+      panel.innerHTML = renderDesignersDemoPanel(stateData);
+    } else {
+      panel.innerHTML = renderDevelopersDemoPanel(stateData);
+    }
   };
 
-  for (const btn of buttons) {
+  for (const btn of personaButtons) {
+    btn.addEventListener('click', () => {
+      const next = btn.getAttribute('data-persona');
+      if (next && Object.hasOwn(HERO_PERSONAS, next)) {
+        activePersona = next;
+        render();
+      }
+    });
+  }
+
+  for (const btn of stateButtons) {
     btn.addEventListener('click', () => {
       const next = btn.getAttribute('data-state');
       if (next === 'before' || next === 'after') {
-        activeKey = next;
+        activeState = next;
         render();
       }
     });
@@ -277,8 +771,10 @@ function initHeroDemo() {
 
 const ARCH_STAGES = [
   {
-    title: '01. Ingest Source Truth Directly from Your Library',
-    desc: 'ds-linter reads the exact artifacts your compiler and build pipeline already emit—no manual YAML duplication required.',
+    plainTakeaway:
+      'No manual spreadsheets or duplicate docs—ds-linter reads the exact components and design tokens your teams already ship.',
+    title: '01. Read Your Real Components & Design Tokens',
+    desc: 'ds-linter ingests the exact build artifacts your design-token pipeline and component compiler already emit—eliminating hand-maintained YAML.',
     fileLabel: 'sources: custom-elements.json · Button.tsx · tokens.css',
     bullets: [
       {
@@ -316,7 +812,9 @@ export interface ButtonProps {
 }`,
   },
   {
-    title: '02. Normalize into Canonical ComponentContract (v1.0.0)',
+    plainTakeaway:
+      'Translates React, Web Components, and design tokens into one shared blueprint that leaders, designers, developers, and AI agents all trust.',
+    title: '02. Build One Shared ComponentContract (v1.0.0)',
     desc: 'Every ingestor emits one Zod v4-validated JSON contract. Rules, compilers, and eval graders consume ComponentContract exclusively—never raw framework ASTs.',
     fileLabel: 'ComponentContract (v1.0.0) · SHA-256 cached',
     bullets: [
@@ -358,8 +856,10 @@ export interface ButtonProps {
 }`,
   },
   {
-    title: '03. Grade Deterministically with tsc, AST & PostCSS',
-    desc: 'Whether checking fenced code blocks inside AGENTS.md or grading multi-model PR eval outputs, every violation is reproducible down to the line and column.',
+    plainTakeaway:
+      'Every check is repeatable, explainable, and auditable down to the exact line—never guesswork from another AI judge.',
+    title: '03. Score Every PR Objectively with tsc, AST & PostCSS',
+    desc: 'Whether checking fenced code blocks inside AGENTS.md or grading multi-model PR eval outputs, every violation is deterministic and reproducible.',
     fileLabel: 'gradeCode() → Deterministic Diagnostics + 0–100 Score',
     bullets: [
       {
@@ -427,6 +927,10 @@ function initArchitectureExplorer() {
 
     panel.innerHTML = `
       <div class="arch-meta">
+        <div class="plain-takeaway">
+          <span class="plain-takeaway-label">Plain-English Takeaway</span>
+          <p>${escapeHtml(stage.plainTakeaway)}</p>
+        </div>
         <h3>${escapeHtml(stage.title)}</h3>
         <p>${escapeHtml(stage.desc)}</p>
         <ul class="arch-bullets">${bulletsHtml}</ul>
@@ -468,6 +972,8 @@ const RULES_DATA = [
     name: 'Hallucinated Prop or Attribute',
     description:
       'Flags any prop or HTML attribute used on a design system component that does not exist in its ComponentContract (exempts native HTML, aria-*, data-*, key, ref).',
+    businessImpact:
+      'Prevents broken interactive states & shipping bugs. When AI invents properties like size="lg" or isLoading, buttons silently ignore sizing or loading indicators—slipping into production QA.',
     deterministicWhy:
       'Compares every JSX attribute (TypeScript AST) or HTML attribute (parse5) directly against the component’s declared prop/attribute set in ComponentContract. Zero LLM judgment.',
     examples: {
@@ -523,6 +1029,8 @@ const RULES_DATA = [
     name: 'Invalid Enum or Union Value',
     description:
       'Flags literal prop or attribute values that fall outside the allowed enum or string union literals declared in ComponentContract.',
+    businessImpact:
+      'Protects brand semantics & visual hierarchy. Passing unapproved values like variant="error" instead of "danger" causes components to drop intended styling, leaving destructive actions visually ambiguous.',
     deterministicWhy:
       'Checks string literal AST values against the exact `type.values` array extracted from TypeScript union types or CEM attribute definitions.',
     examples: {
@@ -563,6 +1071,8 @@ const RULES_DATA = [
     name: 'Missing Required Prop',
     description:
       'Flags component instances rendered without one or more props marked `required: true` in ComponentContract.',
+    businessImpact:
+      'Safeguards accessibility & critical UX flows. Omitting required titles, labels, or close handlers creates dialogs that fail WCAG accessibility audits or trap keyboard users.',
     deterministicWhy:
       'Computes the set difference between `component.props.filter(p => p.required)` and the observed attributes/props on each rendered element node.',
     examples: {
@@ -607,6 +1117,8 @@ const RULES_DATA = [
     name: 'Invalid Slot or Event',
     description:
       'Flags named `slot="..."` assignments or custom component event bindings not declared in the component’s `slots` or `events` contract.',
+    businessImpact:
+      'Prevents dead buttons & invisible layouts. Misnamed slots silently hide action bars, while invented events like onDismiss create clickable buttons that never trigger.',
     deterministicWhy:
       'Inspects child `slot` attributes and `on*` / `@event` / `addEventListener` bindings via AST/parse5 against `component.slots` and `component.events` (exempting standard DOM events).',
     examples: {
@@ -656,6 +1168,8 @@ const RULES_DATA = [
     name: 'Raw Style Bypassing Design Tokens',
     description:
       'Flags hardcoded hex/rgb/hsl color literals or arbitrary pixel values (`px`, excluding `0px` and `1px` hairlines) when matching design tokens exist.',
+    businessImpact:
+      'Prevents dark-mode breakage & off-brand colors. Raw hex values and arbitrary pixel overrides break multi-brand theming, violate contrast standards, and create compounding visual debt.',
     deterministicWhy:
       'Runs PostCSS over CSS blocks and inspects JSX `style={{ ... }}` objects. Recognizes `var(--*)` token usages and skips `0px`/`1px` hairlines to prevent noisy false positives.',
     examples: {
@@ -715,6 +1229,8 @@ const RULES_DATA = [
     name: 'Hallucination Trap',
     description:
       'Flags components, props, slots, events, or CSS tokens documented in AGENTS.md / DESIGN.md that no longer exist in compiled source code.',
+    businessImpact:
+      'Stops stale docs from poisoning every AI session. One outdated prop left in AGENTS.md causes coding agents across your entire org to replicate broken UI hundreds of times.',
     deterministicWhy:
       'Cross-references every extracted symbol in agent context files against ComponentContract. If a prop was renamed or removed yesterday, CI fails before an agent ever reads the stale doc.',
     examples: {
@@ -755,6 +1271,8 @@ Listen to \`sl-hide\` and place icons in \`slot="icon"\`.`,
     name: 'Documentation Blind Spot',
     description:
       'Flags public non-deprecated components or required props present in source code that are missing from agent instruction files.',
+    businessImpact:
+      'Eliminates silent gaps in AI adoption. When new components or required properties aren’t documented, AI falls back to hand-coded HTML hacks instead of using your design system.',
     deterministicWhy:
       'Computes contract surface coverage (`coveredContractSurfaceUnits / totalContractSurfaceUnits`) directly from ComponentContract vs. parsed context mentions.',
     examples: {
@@ -799,6 +1317,8 @@ Wrap tabs inside \`<sl-tab-group>\`.
     name: 'Invalid Code Example in Context',
     description:
       'Flags fenced code blocks (`tsx`, `html`, `css`) inside AGENTS.md or DESIGN.md that themselves violate one or more of the 5 deterministic behavioral rules.',
+    businessImpact:
+      'Fixes broken copy-paste templates at the source. Coding agents mimic example snippets verbatim—verifying every example stops off-brand styles and invalid props from spreading.',
     deterministicWhy:
       'Extracts every fenced code block from Markdown and feeds it through the exact same AST/parse5/PostCSS behavioral grader—eliminating bad few-shot examples agents blindly copy.',
     examples: {
@@ -847,6 +1367,8 @@ Wrap tabs inside \`<sl-tab-group>\`.
     name: 'Context Token Bloat',
     description:
       'Flags agent instruction files that exceed recommended LLM attention token budgets (soft limit 4,000 tokens; hard limit 12,000 tokens).',
+    businessImpact:
+      'Keeps AI fast, accurate & cost-efficient. Bloated doc dumps waste API spend and dilute model attention—causing coding agents to miss critical brand rules buried in prose.',
     deterministicWhy:
       'Estimates active token load deterministically across instruction files and applies linear conciseness decay between softLimit (4,000) and hardLimit (12,000).',
     examples: {
@@ -922,6 +1444,10 @@ function initRulesExplorer() {
       </div>
 
       <p class="rule-detail-desc">${escapeHtml(rule.description)}</p>
+
+      <div class="impact-note">
+        <strong>Why It Matters (Design &amp; Business Impact):</strong> ${escapeHtml(rule.businessImpact)}
+      </div>
 
       <div class="rule-compare-grid">
         <div class="compare-card is-bad">
@@ -1048,13 +1574,15 @@ function initRulesExplorer() {
 
 const WORKFLOW_TABS = {
   cli: {
+    audienceTag: 'Best for: Developers & Design System Maintainers',
+    audienceClass: 'badge-cyan',
     title: 'Local Open-Core CLI (60-Second Setup)',
-    desc: 'Auto-detect React TypeScript or Web Components CEM manifests, lint your existing AGENTS.md / DESIGN.md for drift, and compile lean managed API blocks.',
+    desc: 'Auto-detect React TypeScript or Web Components CEM manifests, lint your existing AGENTS.md / DESIGN.md for drift, and compile lean managed API blocks without touching human prose.',
     fileLabel: 'Terminal · zsh / pwsh',
     highlights: [
       'init auto-detects custom-elements.json, React/TS entrypoints & CSS/DTCG tokens',
       'check outputs a 0–100 Context Health Score with non-zero CI exit codes on drift',
-      'compile updates only <!-- ds-lint:start --> blocks so human prose stays untouched',
+      'compile updates only <!-- ds-lint:start --> blocks so designer & team prose stays untouched',
     ],
     code: `# 1. Auto-detect framework, token files, and existing AGENTS.md
 npx ds-lint init
@@ -1070,6 +1598,8 @@ npx ds-lint rules --format json
 npx ds-lint schema > component-contract.schema.json`,
   },
   agent: {
+    audienceTag: 'Best for: Designers & Devs Tired of Manual Doc Upkeep',
+    audienceClass: 'badge-coral',
     title: 'Agent Self-Healing Loop (--format json)',
     desc: 'Every ds-lint command emits deterministic, structured JSON designed for Claude Code, Cursor, or Antigravity to read diagnostics and patch stale docs automatically.',
     fileLabel: 'npx ds-lint check --format json',
@@ -1103,6 +1633,8 @@ npx ds-lint schema > component-contract.schema.json`,
 }`,
   },
   ci: {
+    audienceTag: 'Best for: Engineering Leaders & Security Teams (In-VPC)',
+    audienceClass: 'badge-violet',
     title: 'GitHub Action CI (Runs Inside Your Own Runner)',
     desc: 'Run static drift as a blocking gate and scoped behavioral evals directly in your GitHub Actions workflow with BYOK API keys—private component source never leaves your CI.',
     fileLabel: '.github/workflows/ds-lint.yml',
@@ -1142,6 +1674,8 @@ jobs:
         run: npx tsx benchmarks/src/runner.ts --mode both --format markdown`,
   },
   sdk: {
+    audienceTag: 'Best for: Platform Engineers & Custom Pipelines',
+    audienceClass: 'badge-emerald',
     title: 'Programmatic TypeScript SDK (@ds-linter/core & @ds-linter/eval)',
     desc: 'Embed deterministic contract ingestion, SHA-256 contract hashing, and AST/tsc/PostCSS code grading directly inside internal design system tooling or custom CI pipelines.',
     fileLabel: 'scripts/grade-agent-output.ts',
@@ -1198,6 +1732,9 @@ function initWorkflowTabs() {
 
     panel.innerHTML = `
       <div class="workflow-info">
+        <div>
+          <span class="badge ${escapeHtml(wf.audienceClass)}">${escapeHtml(wf.audienceTag)}</span>
+        </div>
         <h3>${escapeHtml(wf.title)}</h3>
         <p>${escapeHtml(wf.desc)}</p>
         <ul class="workflow-highlights">${highlightsHtml}</ul>
@@ -1947,6 +2484,62 @@ const LEADERBOARD_ROWS = [
   },
 ];
 
+function getBadgeTier(score) {
+  const safeScore = Math.round(clamp(Number(score) || 0, 0, 100));
+  if (safeScore >= 90) {
+    return {
+      score: safeScore,
+      tier: 'emerald',
+      label: 'Emerald',
+      badgeClass: 'badge-emerald',
+      fill: '#059669',
+      accent: '#10b981',
+    };
+  }
+  if (safeScore >= 80) {
+    return {
+      score: safeScore,
+      tier: 'cyan',
+      label: 'Cyan',
+      badgeClass: 'badge-cyan',
+      fill: '#0284c7',
+      accent: '#38bdf8',
+    };
+  }
+  if (safeScore >= 70) {
+    return {
+      score: safeScore,
+      tier: 'amber',
+      label: 'Amber',
+      badgeClass: 'badge-amber',
+      fill: '#d97706',
+      accent: '#f59e0b',
+    };
+  }
+  return {
+    score: safeScore,
+    tier: 'rose',
+    label: 'Rose',
+    badgeClass: 'badge-rose',
+    fill: '#e11d48',
+    accent: '#f43f5e',
+  };
+}
+
+function renderAgentReadyBadgeSvg(score, options = {}) {
+  const info = getBadgeTier(score);
+  const valueText = `${info.score}/100`;
+  const leftW = 104;
+  const rightW = info.score === 100 ? 62 : info.score >= 10 ? 54 : 48;
+  const totalW = leftW + rightW;
+  const height = 22;
+  const rightCenter = leftW + rightW / 2;
+  const cls = options.preview ? 'agent-badge-svg is-preview' : 'agent-badge-svg';
+  const ariaLabel = `Agent-Ready: ${valueText}`;
+
+  return `<svg class="${cls}" xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${height}" viewBox="0 0 ${totalW} ${height}" role="img" aria-label="${escapeHtml(ariaLabel)}"><title>${escapeHtml(ariaLabel)}</title><path d="M 4 0 H ${leftW} V ${height} H 4 A 4 4 0 0 1 0 18 V 4 A 4 4 0 0 1 4 0 Z" fill="#1e293b"/><path d="M ${leftW} 0 H ${totalW - 4} A 4 4 0 0 1 ${totalW} 4 V 18 A 4 4 0 0 1 ${totalW - 4} ${height} H ${leftW} Z" fill="${info.fill}"/><rect x="${leftW}" y="0" width="${rightW}" height="1.5" fill="${info.accent}" opacity="0.65"/><rect x="0.5" y="0.5" width="${totalW - 1}" height="${height - 1}" rx="3.5" fill="none" stroke="rgba(255,255,255,0.16)"/><path d="M 9 7.5 L 13 5.2 L 17 7.5 V 12.2 C 17 14.4 15.2 16 13 16.8 C 10.8 16 9 14.4 9 12.2 Z" fill="none" stroke="${info.accent}" stroke-width="1.35" stroke-linejoin="round"/><path d="M 11.2 11.1 L 12.5 12.4 L 15 9.8" fill="none" stroke="${info.accent}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><text x="61" y="14.5" text-anchor="middle" fill="#f1f5f9" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="600">Agent-Ready</text><text x="${rightCenter}" y="14.5" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">${escapeHtml(valueText)}</text></svg>`;
+}
+
 function initLeaderboard() {
   const tbody = document.getElementById('leaderboard-tbody');
   const filterTabs = Array.from(document.querySelectorAll('[data-lb-filter]'));
@@ -1968,7 +2561,7 @@ function initLeaderboard() {
     tbody.innerHTML = visible
       .map((row) => {
         const fwBadge = row.framework === 'react' ? 'badge-cyan' : 'badge-amber';
-        const baseBadge = row.baselineScore >= 60 ? 'badge-amber' : 'badge-rose';
+        const baseTier = getBadgeTier(row.baselineScore);
 
         return `
           <tr>
@@ -1981,14 +2574,12 @@ function initLeaderboard() {
             </td>
             <td><span class="badge ${fwBadge}">${escapeHtml(row.frameworkLabel)}</span></td>
             <td>
-              <span class="badge ${baseBadge}">
+              <span class="badge ${baseTier.badgeClass}">
                 ${row.baselineScore} (${escapeHtml(row.baselineGrade)})
               </span>
             </td>
             <td>
-              <span class="badge badge-emerald">
-                ${row.compiledScore} (${escapeHtml(row.compiledGrade)})
-              </span>
+              ${renderAgentReadyBadgeSvg(row.compiledScore)}
             </td>
             <td>
               <div class="lift-bar">
@@ -2019,6 +2610,120 @@ function initLeaderboard() {
   }
 
   render();
+}
+
+/* --------------------------------------------------------------------------
+   8b. Interactive OSS Repo Leaderboard Submission & Free Badge Builder
+   -------------------------------------------------------------------------- */
+
+function buildLeaderboardIssueUrl({ name, repository, framework, score }) {
+  const payload = {
+    schemaVersion: '1.0.0',
+    submissionType: 'oss-leaderboard',
+    name,
+    repository,
+    framework,
+    previewScore: score,
+    badge: `Agent-Ready: ${score}/100`,
+  };
+
+  const title = `[Leaderboard Submission] ${name}`;
+  const body = [
+    '### OSS Design System Leaderboard Submission',
+    '',
+    `Submitting **${name}** (\`${framework}\`) for the public \`ds-linter\` Agent-Readiness Leaderboard.`,
+    '',
+    '```json',
+    JSON.stringify(payload, null, 2),
+    '```',
+    '',
+    '#### Local Verification Commands',
+    '```bash',
+    'npx ds-lint check --format json',
+    'npx ds-lint badge --out agent-readiness-badge.svg',
+    '```',
+  ].join('\n');
+
+  const params = new URLSearchParams({ title, body });
+  return `https://github.com/schmalaa/ds-linter/issues/new?${params.toString()}`;
+}
+
+function initOssBadgeBuilder() {
+  const nameInput = document.getElementById('oss-repo-name');
+  const urlInput = document.getElementById('oss-repo-url');
+  const frameworkSelect = document.getElementById('oss-repo-framework');
+  const scoreInput = document.getElementById('oss-repo-score');
+  const scoreValEl = document.getElementById('oss-repo-score-val');
+  const tierPillEl = document.getElementById('oss-badge-tier-pill');
+  const previewMetaEl = document.getElementById('oss-preview-repo-meta');
+  const badgePreviewEl = document.getElementById('oss-badge-preview');
+  const markdownCodeEl = document.getElementById('oss-markdown-code');
+  const copyMarkdownBtn = document.getElementById('oss-copy-markdown');
+  const cliCodeEl = document.getElementById('oss-cli-code');
+  const copyCliBtn = document.getElementById('oss-copy-cli');
+  const submitLink = document.getElementById('oss-github-submit');
+
+  if (
+    !(nameInput instanceof HTMLInputElement) ||
+    !(urlInput instanceof HTMLInputElement) ||
+    !(frameworkSelect instanceof HTMLSelectElement) ||
+    !(scoreInput instanceof HTMLInputElement) ||
+    !scoreValEl ||
+    !tierPillEl ||
+    !previewMetaEl ||
+    !badgePreviewEl ||
+    !markdownCodeEl ||
+    !(copyMarkdownBtn instanceof HTMLButtonElement) ||
+    !cliCodeEl ||
+    !(copyCliBtn instanceof HTMLButtonElement) ||
+    !(submitLink instanceof HTMLAnchorElement)
+  ) {
+    return;
+  }
+
+  const cliCommand = 'npx ds-lint badge --out agent-readiness-badge.svg';
+  cliCodeEl.textContent = cliCommand;
+  copyCliBtn.setAttribute('data-copy', cliCommand);
+
+  const update = () => {
+    const rawName = nameInput.value.trim();
+    const rawUrl = urlInput.value.trim();
+    const name = rawName.length > 0 ? rawName : 'My Design System';
+    const repository = rawUrl.length > 0 ? rawUrl : 'https://github.com/owner/repo';
+    const framework = frameworkSelect.value || 'React';
+    const info = getBadgeTier(scoreInput.value);
+    const grade = scoreToGrade(info.score);
+
+    scoreValEl.textContent = `${info.score} / 100 (${grade})`;
+    previewMetaEl.textContent = `${name} · ${framework}`;
+
+    tierPillEl.innerHTML = `<span class="badge ${info.badgeClass}">Grade ${escapeHtml(grade)} · ${escapeHtml(info.label)} (${info.score}/100)</span>`;
+
+    badgePreviewEl.innerHTML = `
+      ${renderAgentReadyBadgeSvg(info.score, { preview: true })}
+      <span class="oss-badge-stage-note">
+        Semantic tier: <strong>${escapeHtml(info.label)}</strong> · Grade ${escapeHtml(grade)}
+      </span>
+    `;
+
+    const markdownSnippet = `[![Agent-Ready: ${info.score}/100](./agent-readiness-badge.svg)](https://github.com/schmalaa/ds-linter#leaderboard)`;
+    markdownCodeEl.textContent = markdownSnippet;
+    copyMarkdownBtn.setAttribute('data-copy', markdownSnippet);
+
+    submitLink.href = buildLeaderboardIssueUrl({
+      name,
+      repository,
+      framework,
+      score: info.score,
+    });
+  };
+
+  nameInput.addEventListener('input', update);
+  urlInput.addEventListener('input', update);
+  frameworkSelect.addEventListener('change', update);
+  scoreInput.addEventListener('input', update);
+
+  update();
 }
 
 /* --------------------------------------------------------------------------
@@ -2078,4 +2783,5 @@ initRulesExplorer();
 initWorkflowTabs();
 initScoringSimulator();
 initLeaderboard();
+initOssBadgeBuilder();
 initTablistKeyboardNav();

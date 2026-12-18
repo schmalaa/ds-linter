@@ -1,0 +1,23 @@
+{
+  "name": "@ds-linter/dashboard",
+  "version": "0.0.1",
+  "description": "Lightweight Agent-Readiness SaaS dashboard, historical trendline UI, REST API, and Stripe billing layer for ds-linter.",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "tsc -b --clean",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@ds-linter/core": "*"
+  }
+}
