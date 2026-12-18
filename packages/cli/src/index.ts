@@ -1,5 +1,7 @@
 #!/usr/bin/env node
+import { realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   ALL_RULES,
   COMPONENT_CONTRACT_SCHEMA_VERSION,
@@ -35,7 +37,7 @@ export interface RunCliOptions {
   cwd?: string;
 }
 
-const CLI_VERSION = '0.1.0';
+const CLI_VERSION = '0.1.1';
 
 const HELP_TEXT = `ds-lint — Agent-Readiness Linter & Eval CLI for Design Systems
 
@@ -335,10 +337,20 @@ export async function runCliAsync(argv: string[], options?: RunCliOptions): Prom
   }
 }
 
-const isDirectExecution =
-  process.argv[1] !== undefined && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/'));
+function checkIsDirectExecution(): boolean {
+  if (!process.argv[1]) return false;
+  try {
+    const argvPath = realpathSync(process.argv[1]);
+    const selfPath = realpathSync(fileURLToPath(import.meta.url));
+    return process.platform === 'win32'
+      ? argvPath.toLowerCase() === selfPath.toLowerCase()
+      : argvPath === selfPath;
+  } catch {
+    return false;
+  }
+}
 
-if (isDirectExecution) {
+if (checkIsDirectExecution()) {
   runCliAsync(process.argv.slice(2))
     .then((result) => {
       if (result.stdout) process.stdout.write(result.stdout);

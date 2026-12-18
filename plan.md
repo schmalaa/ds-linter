@@ -156,7 +156,7 @@ Tie pricing to **value (repos / PRs)**, not seats—design system teams are smal
 - [x] Implement `ds-lint check` (human-readable terminal report + `--format json` for agent self-healing + exit codes)
 - [x] Implement `ds-lint compile` (generates/updates token-optimized component docs with managed block markers)
 - [x] Dogfood CLI continuously on 2–3 real component libraries and eliminate false positives
-- [ ] Record a <2-minute demo GIF and publish `ds-lint` to npm (`README.md` authored)
+- [x] Publish `@ds-linter/core`, `@ds-linter/eval`, and `@ds-linter/cli` (`v0.1.0`) to npm + tag `v1` for the GitHub Action (`README.md` authored)
 
 ### Phase 3: Behavioral Eval Engine & GitHub Action (Weeks 6–8)
 - [x] Build PR diff analyzer to map changed component/token/context files → affected `ComponentContract` entries

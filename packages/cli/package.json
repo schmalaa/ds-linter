@@ -1,6 +1,6 @@
 {
   "name": "@ds-linter/cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Open-core CLI for linting design system code-to-context drift and compiling agent instructions.",
   "license": "MIT",
   "homepage": "https://github.com/schmalaa/ds-linter#readme",
@@ -21,7 +21,7 @@
   },
   "type": "module",
   "bin": {
-    "ds-lint": "./dist/index.js"
+    "ds-lint": "./dist/bin.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

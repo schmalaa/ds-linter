@@ -58,6 +58,11 @@ jobs:
 
       - name: Publish @ds-linter/core
         run: |
+          VER=$(node -p "require('./packages/core/package.json').version")
+          if npm view "@ds-linter/core@${VER}" version >/dev/null 2>&1; then
+            echo "@ds-linter/core@${VER} already published — skipping."
+            exit 0
+          fi
           if [ "${{ github.event.repository.private }}" = "false" ]; then
             npm publish --workspace=@ds-linter/core --access public --provenance
           else
@@ -68,6 +73,11 @@ jobs:
 
       - name: Publish @ds-linter/eval
         run: |
+          VER=$(node -p "require('./packages/eval/package.json').version")
+          if npm view "@ds-linter/eval@${VER}" version >/dev/null 2>&1; then
+            echo "@ds-linter/eval@${VER} already published — skipping."
+            exit 0
+          fi
           if [ "${{ github.event.repository.private }}" = "false" ]; then
             npm publish --workspace=@ds-linter/eval --access public --provenance
           else
@@ -78,6 +88,11 @@ jobs:
 
       - name: Publish @ds-linter/cli
         run: |
+          VER=$(node -p "require('./packages/cli/package.json').version")
+          if npm view "@ds-linter/cli@${VER}" version >/dev/null 2>&1; then
+            echo "@ds-linter/cli@${VER} already published — skipping."
+            exit 0
+          fi
           if [ "${{ github.event.repository.private }}" = "false" ]; then
             npm publish --workspace=@ds-linter/cli --access public --provenance
           else
