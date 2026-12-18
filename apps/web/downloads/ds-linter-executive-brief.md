@@ -28,11 +28,12 @@ When a PR touches a component, ds-linter asks AI models to build UI with it, the
 
 ## Results so far
 
-We ran 80 live benchmark tasks across 4 open-source design systems (Primer React, Mantine, Shoelace, Spectrum Web Components) and 5 common enterprise UI patterns using `gemini-3.8-flash` and `qwen3:14b`:
+We asked two AI models (`gemini-3.8-flash` and `qwen3:14b`) to build five common UI screens (a data table, a form, a delete modal, a filter toolbar, and a settings panel) using four popular open-source design systems. A screen passes when it scores 90/100 or higher on our automated checks.
 
-- Overall task pass rate (>=90/100) rose from **68% to 78%** with compiled `AGENTS.md` contracts (**65% to 85%** on `gemini-3.8-flash`).
-- **Primer React** jumped from **85/100 (50% pass rate)** to **93/100 (80% pass rate)**.
-- Real recurring hallucinations caught deterministically included deprecated Mantine v6 `icon` props (66x), invalid Primer `leadingVisual` props (23x), and hardcoded Spectrum CSS `gap` pixels (24x).
+- **Before `ds-linter` (normal docs):** Only **68% of screens** passed overall (**65%** on Gemini).
+- **After `ds-lint compile` (auto-synced docs from real code):** Passing screens jumped to **78% overall** and **85% on Gemini**.
+- **Biggest jump:** Primer React went from **50% to 80%** passing screens.
+- **Real mistakes caught automatically:** Deprecated Mantine v6 `icon` props (66 times), invalid Primer `leadingVisual` props (23 times), and hardcoded Spectrum CSS `gap` pixels (24 times).
 
 ## Security
 
