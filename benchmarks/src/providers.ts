@@ -38,6 +38,33 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+const RETRYABLE_HTTP_STATUSES = new Set([429, 502, 503, 504]);
+
+async function fetchWithRetry(
+  fetchImpl: FetchLike,
+  input: string | URL,
+  init: RequestInit,
+  options: { maxRetries: number; baseDelayMs: number },
+): Promise<Response> {
+  let attempt = 0;
+  for (;;) {
+    const response = await fetchImpl(input, init);
+    if (!RETRYABLE_HTTP_STATUSES.has(response.status) || attempt >= options.maxRetries) {
+      return response;
+    }
+
+    const retryAfterHeader = response.headers.get('retry-after');
+    const retryAfterSec = retryAfterHeader ? Number(retryAfterHeader) : Number.NaN;
+    const delayMs =
+      Number.isFinite(retryAfterSec) && retryAfterSec > 0
+        ? Math.min(30_000, retryAfterSec * 1000)
+        : options.baseDelayMs * 2 ** attempt;
+
+    attempt += 1;
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+}
+
 export interface AnthropicProviderOptions {
   apiKey: string;
   model?: string;
@@ -57,6 +84,7 @@ export class AnthropicProvider implements ModelProvider {
   private readonly endpoint: string;
   private readonly maxTokens: number;
   private readonly fetchImpl: FetchLike;
+  private readonly maxRetries: number;
 
   constructor(options: AnthropicProviderOptions) {
     if (!options.apiKey.trim()) {
@@ -66,26 +94,32 @@ export class AnthropicProvider implements ModelProvider {
     this.model = options.model ?? 'claude-sonnet-4-20250514';
     this.id = `anthropic:${this.model}`;
     this.endpoint = options.endpoint ?? 'https://api.anthropic.com/v1/messages';
-    this.maxTokens = options.maxTokens ?? 2048;
+    this.maxTokens = options.maxTokens ?? 4096;
     this.fetchImpl = options.fetchImpl ?? globalThis.fetch;
+    this.maxRetries = options.fetchImpl ? 0 : 4;
   }
 
   async generate(params: ModelGenerateParams): Promise<string> {
-    const response = await this.fetchImpl(this.endpoint, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-api-key': this.apiKey,
-        'anthropic-version': '2023-06-01',
+    const response = await fetchWithRetry(
+      this.fetchImpl,
+      this.endpoint,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-api-key': this.apiKey,
+          'anthropic-version': '2023-06-01',
+        },
+        body: JSON.stringify({
+          model: this.model,
+          max_tokens: this.maxTokens,
+          temperature: 0,
+          system: params.systemPrompt,
+          messages: [{ role: 'user', content: params.userPrompt }],
+        }),
       },
-      body: JSON.stringify({
-        model: this.model,
-        max_tokens: this.maxTokens,
-        temperature: 0,
-        system: params.systemPrompt,
-        messages: [{ role: 'user', content: params.userPrompt }],
-      }),
-    });
+      { maxRetries: this.maxRetries, baseDelayMs: 1500 },
+    );
 
     if (!response.ok) {
       const errorText = await response.text().catch(() => '');
@@ -133,6 +167,7 @@ export class GeminiProvider implements ModelProvider {
   private readonly baseUrl: string;
   private readonly maxOutputTokens: number;
   private readonly fetchImpl: FetchLike;
+  private readonly maxRetries: number;
 
   constructor(options: GeminiProviderOptions) {
     if (!options.apiKey.trim()) {
@@ -142,34 +177,40 @@ export class GeminiProvider implements ModelProvider {
     this.model = options.model ?? 'gemini-2.5-pro';
     this.id = `gemini:${this.model}`;
     this.baseUrl = options.baseUrl ?? 'https://generativelanguage.googleapis.com/v1beta/models';
-    this.maxOutputTokens = options.maxOutputTokens ?? 2048;
+    this.maxOutputTokens = options.maxOutputTokens ?? 8192;
     this.fetchImpl = options.fetchImpl ?? globalThis.fetch;
+    this.maxRetries = options.fetchImpl ? 0 : 4;
   }
 
   async generate(params: ModelGenerateParams): Promise<string> {
     const endpoint = `${this.baseUrl}/${encodeURIComponent(this.model)}:generateContent`;
-    const response = await this.fetchImpl(endpoint, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-goog-api-key': this.apiKey,
-      },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: params.systemPrompt }],
+    const response = await fetchWithRetry(
+      this.fetchImpl,
+      endpoint,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-goog-api-key': this.apiKey,
         },
-        contents: [
-          {
-            role: 'user',
-            parts: [{ text: params.userPrompt }],
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: params.systemPrompt }],
           },
-        ],
-        generationConfig: {
-          temperature: 0,
-          maxOutputTokens: this.maxOutputTokens,
-        },
-      }),
-    });
+          contents: [
+            {
+              role: 'user',
+              parts: [{ text: params.userPrompt }],
+            },
+          ],
+          generationConfig: {
+            temperature: 0,
+            maxOutputTokens: this.maxOutputTokens,
+          },
+        }),
+      },
+      { maxRetries: this.maxRetries, baseDelayMs: 1500 },
+    );
 
     if (!response.ok) {
       const errorText = await response.text().catch(() => '');
@@ -242,6 +283,7 @@ export class OpenAIProvider implements ModelProvider {
   private readonly endpoint: string;
   private readonly maxTokens: number;
   private readonly fetchImpl: FetchLike;
+  private readonly maxRetries: number;
 
   constructor(options: OpenAIProviderOptions) {
     const hasCustomUrl = Boolean(options.baseUrl?.trim() || options.endpoint?.trim());
@@ -259,8 +301,9 @@ export class OpenAIProvider implements ModelProvider {
     });
     this.name = hasCustomUrl ? 'OpenAI-Compatible' : 'OpenAI';
     this.id = hasCustomUrl ? `openai-compatible:${this.model}` : `openai:${this.model}`;
-    this.maxTokens = options.maxTokens ?? 2048;
+    this.maxTokens = options.maxTokens ?? 4096;
     this.fetchImpl = options.fetchImpl ?? globalThis.fetch;
+    this.maxRetries = options.fetchImpl ? 0 : 4;
   }
 
   async generate(params: ModelGenerateParams): Promise<string> {
@@ -271,19 +314,24 @@ export class OpenAIProvider implements ModelProvider {
       headers.authorization = `Bearer ${this.apiKey}`;
     }
 
-    const response = await this.fetchImpl(this.endpoint, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        model: this.model,
-        temperature: 0,
-        max_tokens: this.maxTokens,
-        messages: [
-          { role: 'system', content: params.systemPrompt },
-          { role: 'user', content: params.userPrompt },
-        ],
-      }),
-    });
+    const response = await fetchWithRetry(
+      this.fetchImpl,
+      this.endpoint,
+      {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          model: this.model,
+          temperature: 0,
+          max_tokens: this.maxTokens,
+          messages: [
+            { role: 'system', content: params.systemPrompt },
+            { role: 'user', content: params.userPrompt },
+          ],
+        }),
+      },
+      { maxRetries: this.maxRetries, baseDelayMs: 1500 },
+    );
 
     if (!response.ok) {
       const errorText = await response.text().catch(() => '');

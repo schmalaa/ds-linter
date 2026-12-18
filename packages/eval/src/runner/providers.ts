@@ -62,7 +62,7 @@ export class AnthropicEvalProvider implements EvalModelProvider {
     this.model = options.model ?? 'claude-sonnet-4-20250514';
     this.id = `anthropic:${this.model}`;
     this.endpoint = options.endpoint ?? 'https://api.anthropic.com/v1/messages';
-    this.maxTokens = options.maxTokens ?? 2048;
+    this.maxTokens = options.maxTokens ?? 4096;
     this.fetchImpl = options.fetchImpl ?? globalThis.fetch;
   }
 
@@ -138,7 +138,7 @@ export class GeminiEvalProvider implements EvalModelProvider {
     this.model = options.model ?? 'gemini-2.5-pro';
     this.id = `google:${this.model}`;
     this.baseUrl = options.baseUrl ?? 'https://generativelanguage.googleapis.com/v1beta/models';
-    this.maxOutputTokens = options.maxOutputTokens ?? 2048;
+    this.maxOutputTokens = options.maxOutputTokens ?? 8192;
     this.fetchImpl = options.fetchImpl ?? globalThis.fetch;
   }
 
@@ -262,7 +262,7 @@ export class OpenAIEvalProvider implements EvalModelProvider {
       endpoint: options.endpoint,
     });
     this.id = hasCustomUrl ? `openai-compatible:${this.model}` : `openai:${this.model}`;
-    this.maxTokens = options.maxTokens ?? 2048;
+    this.maxTokens = options.maxTokens ?? 4096;
     this.fetchImpl = options.fetchImpl ?? globalThis.fetch;
   }
 

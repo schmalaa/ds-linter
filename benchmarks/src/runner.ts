@@ -44,8 +44,22 @@ export interface RunBenchmarkOptions {
   /** Defaults to `@ds-linter/eval`'s deterministic `gradeCode`. */
   grader?: BenchmarkCodeGrader;
   passThreshold?: number;
+  /** Max concurrent requests per cloud provider (default: 4; local `openai-compatible` stays at 1). */
+  concurrency?: number;
+  /** Optional pacing delay in milliseconds between requests per worker (useful for free-tier RPM caps). */
+  delayMs?: number;
   /** Optional ISO timestamp override for reproducible reports in tests. */
   generatedAt?: string;
+  /** Optional progress callback fired after each task run completes. */
+  onProgress?: (event: {
+    completed: number;
+    total: number;
+    designSystemId: string;
+    mode: SingleRunMode;
+    model: string;
+    taskId: string;
+    score: number;
+  }) => void;
 }
 
 export interface ViolationSummary {
@@ -127,6 +141,8 @@ export interface CliFlags {
   format: 'markdown' | 'json';
   out?: string;
   passThreshold: number;
+  concurrency?: number;
+  delayMs?: number;
   help: boolean;
 }
 
@@ -272,7 +288,10 @@ export async function runBenchmark(options: RunBenchmarkOptions): Promise<Benchm
     mode = 'both',
     grader = gradeCode,
     passThreshold = 90,
+    concurrency = 4,
+    delayMs = 0,
     generatedAt = new Date().toISOString(),
+    onProgress,
   } = options;
 
   if (designSystems.length === 0) {
@@ -295,55 +314,136 @@ export async function runBenchmark(options: RunBenchmarkOptions): Promise<Benchm
   }
 
   const modesToRun = getModesToExecute(mode);
-  const allResults: BenchmarkTaskRunResult[] = [];
+  interface ScheduledJob {
+    index: number;
+    system: BenchmarkDesignSystem;
+    contract: ComponentContract;
+    language: 'tsx' | 'html';
+    runMode: SingleRunMode;
+    provider: ModelProvider;
+    task: EvalTask;
+  }
+
+  const jobsByProvider = new Map<string, ScheduledJob[]>();
+  let nextIndex = 0;
 
   for (const system of designSystems) {
     const contract = system.contract;
     if (!contract) {
       continue;
     }
-
     const language: 'tsx' | 'html' = system.framework === 'web-components' ? 'html' : 'tsx';
-
     for (const runMode of modesToRun) {
       for (const provider of providers) {
         for (const task of tasks) {
-          const { systemPrompt, userPrompt } = buildBenchmarkPrompts(system, task, runMode);
-          const code = await provider.generate({
-            systemPrompt,
-            userPrompt,
-            metadata: {
-              designSystemId: system.id,
-              taskId: task.id,
-              mode: runMode,
-              framework: system.framework,
-            },
-          });
-
-          const graded = grader({
+          const list = jobsByProvider.get(provider.id) ?? [];
+          list.push({
+            index: nextIndex,
+            system,
             contract,
-            code,
             language,
-            requiresDesignSystemUsage: task.requiresDesignSystemUsage ?? true,
-            passThreshold,
+            runMode,
+            provider,
+            task,
           });
-
-          allResults.push({
-            designSystemId: system.id,
-            designSystemName: system.name,
-            providerId: provider.id,
-            model: provider.model,
-            taskId: task.id,
-            taskTitle: task.title,
-            mode: runMode,
-            code,
-            compliance: graded.compliance,
-            diagnostics: graded.diagnostics,
-          });
+          jobsByProvider.set(provider.id, list);
+          nextIndex += 1;
         }
       }
     }
   }
+
+  const totalRuns = nextIndex;
+  const orderedResults: Array<BenchmarkTaskRunResult | undefined> = Array.from({
+    length: totalRuns,
+  });
+  let completedRuns = 0;
+
+  // Execute all providers in parallel; cap per-provider concurrency (1 for local Ollama/OpenAI-compatible)
+  await Promise.all(
+    [...jobsByProvider.entries()].map(async ([providerId, jobs]) => {
+      const workerLimit = providerId.startsWith('openai-compatible:')
+        ? 1
+        : Math.max(1, Math.min(concurrency, jobs.length));
+      let cursor = 0;
+
+      const runWorker = async (): Promise<void> => {
+        while (cursor < jobs.length) {
+          const job = jobs[cursor];
+          cursor += 1;
+          if (!job) continue;
+
+          const { systemPrompt, userPrompt } = buildBenchmarkPrompts(
+            job.system,
+            job.task,
+            job.runMode,
+          );
+          let code: string;
+          try {
+            code = await job.provider.generate({
+              systemPrompt,
+              userPrompt,
+              metadata: {
+                designSystemId: job.system.id,
+                taskId: job.task.id,
+                mode: job.runMode,
+                framework: job.system.framework,
+              },
+            });
+          } catch (error) {
+            const msg = error instanceof Error ? error.message : String(error);
+            completedRuns += 1;
+            process.stderr.write(
+              `[${completedRuns}/${totalRuns}] WARN skipped ${job.system.id} | ${job.runMode} | ${job.provider.model} | ${job.task.id}: ${msg.slice(0, 140)}\n`,
+            );
+            continue;
+          }
+
+          const graded = grader({
+            contract: job.contract,
+            code,
+            language: job.language,
+            requiresDesignSystemUsage: job.task.requiresDesignSystemUsage ?? true,
+            passThreshold,
+          });
+
+          orderedResults[job.index] = {
+            designSystemId: job.system.id,
+            designSystemName: job.system.name,
+            providerId: job.provider.id,
+            model: job.provider.model,
+            taskId: job.task.id,
+            taskTitle: job.task.title,
+            mode: job.runMode,
+            code,
+            compliance: graded.compliance,
+            diagnostics: graded.diagnostics,
+          };
+
+          completedRuns += 1;
+          onProgress?.({
+            completed: completedRuns,
+            total: totalRuns,
+            designSystemId: job.system.id,
+            mode: job.runMode,
+            model: job.provider.model,
+            taskId: job.task.id,
+            score: graded.compliance.score,
+          });
+
+          if (delayMs > 0 && cursor < jobs.length) {
+            await new Promise((resolve) => setTimeout(resolve, delayMs));
+          }
+        }
+      };
+
+      await Promise.all(Array.from({ length: workerLimit }, () => runWorker()));
+    }),
+  );
+
+  const allResults = orderedResults.filter(
+    (entry): entry is BenchmarkTaskRunResult => entry !== undefined,
+  );
 
   // Aggregate per design system
   const designSystemResults: DesignSystemBenchmarkResult[] = [];
@@ -573,6 +673,22 @@ export function parseCliFlags(argv: readonly string[]): CliFlags {
         throw new Error(`Invalid --pass-threshold "${value ?? ''}". Expected a number 0-100.`);
       }
       flags.passThreshold = parsed;
+    } else if (arg === '--concurrency') {
+      const value = argv[i + 1];
+      i += 1;
+      const parsed = Number(value);
+      if (!Number.isInteger(parsed) || parsed < 1 || parsed > 20) {
+        throw new Error(`Invalid --concurrency "${value ?? ''}". Expected an integer 1-20.`);
+      }
+      flags.concurrency = parsed;
+    } else if (arg === '--delay-ms') {
+      const value = argv[i + 1];
+      i += 1;
+      const parsed = Number(value);
+      if (!Number.isFinite(parsed) || parsed < 0) {
+        throw new Error(`Invalid --delay-ms "${value ?? ''}". Expected a non-negative number.`);
+      }
+      flags.delayMs = parsed;
     } else {
       throw new Error(`Unknown CLI flag: ${arg}`);
     }
@@ -632,6 +748,15 @@ export async function runBenchmarkCli(argv: readonly string[]): Promise<void> {
     providers,
     mode: flags.mode,
     passThreshold: flags.passThreshold,
+    concurrency: flags.concurrency,
+    delayMs: flags.delayMs,
+    onProgress: flags.dryRun
+      ? undefined
+      : (ev) => {
+          process.stderr.write(
+            `[${ev.completed}/${ev.total}] ${ev.designSystemId} | ${ev.mode} | ${ev.model} | ${ev.taskId} -> ${ev.score}/100\n`,
+          );
+        },
   });
 
   const output =

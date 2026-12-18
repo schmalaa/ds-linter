@@ -17,6 +17,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "benchmark:dry-run": "tsx benchmarks/src/runner.ts --dry-run",
+    "benchmark:live": "tsx --env-file-if-exists=.env benchmarks/src/runner.ts --mode both --out live-leaderboard.md",
+    "benchmark:live:json": "tsx --env-file-if-exists=.env benchmarks/src/runner.ts --mode both --format json --out live-leaderboard.json",
     "web:dev": "node apps/web/server.mjs",
     "dashboard:dev": "tsx apps/dashboard/src/index.ts"
   },
