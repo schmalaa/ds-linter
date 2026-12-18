@@ -1,0 +1,218 @@
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { runCliAsync } from '../index.js';
+
+const tempDirs: string[] = [];
+
+async function createTempRepo(prefix: string): Promise<string> {
+  const dir = await mkdtemp(join(tmpdir(), prefix));
+  tempDirs.push(dir);
+  return dir;
+}
+
+afterEach(async () => {
+  while (tempDirs.length > 0) {
+    const dir = tempDirs.pop();
+    if (dir) {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }
+});
+
+describe('Phase 3 ds-lint eval command (scoping, caching, PR comment, regression gate)', () => {
+  it('runs scoped dry-run evals, populates and hits FileEvalCache, and writes JSON + PR comment Markdown', async () => {
+    const repo = await createTempRepo('ds-lint-eval-');
+    await mkdir(join(repo, 'src', 'components'), { recursive: true });
+    await mkdir(join(repo, 'styles'), { recursive: true });
+
+    await writeFile(
+      join(repo, 'package.json'),
+      JSON.stringify({ name: '@acme/eval-ui', version: '1.0.0' }, null, 2),
+      'utf8',
+    );
+
+    await writeFile(
+      join(repo, 'src', 'components', 'Button.tsx'),
+      [
+        'export interface ButtonProps {',
+        "  variant: 'primary' | 'danger';",
+        "  scale?: 's' | 'm' | 'l';",
+        '}',
+        'export function Button(props: ButtonProps) {',
+        '  return <button>{props.variant}</button>;',
+        '}',
+      ].join('\n'),
+      'utf8',
+    );
+
+    await writeFile(
+      join(repo, 'src', 'components', 'Badge.tsx'),
+      [
+        'export interface BadgeProps {',
+        "  tone?: 'info' | 'warning';",
+        '}',
+        'export function Badge(props: BadgeProps) {',
+        '  return <span>{props.tone}</span>;',
+        '}',
+      ].join('\n'),
+      'utf8',
+    );
+
+    await writeFile(
+      join(repo, 'styles', 'tokens.css'),
+      ':root {\n  --acme-color-primary: #0055ff;\n}\n',
+      'utf8',
+    );
+
+    // Compile clean AGENTS.md first so static drift is 0 errors
+    expect((await runCliAsync(['init'], { cwd: repo })).exitCode).toBe(0);
+    expect((await runCliAsync(['compile'], { cwd: repo })).exitCode).toBe(0);
+
+    const reportPath = join(repo, 'out', 'report.json');
+    const summaryPath = join(repo, 'out', 'summary.md');
+
+    // Run 1: Scoped only to Button.tsx -> cache miss
+    const run1 = await runCliAsync(
+      [
+        'eval',
+        '--dry-run',
+        '--mode',
+        'scoped',
+        '--changed-files',
+        'src/components/Button.tsx',
+        '--report-out',
+        reportPath,
+        '--summary-out',
+        summaryPath,
+        '--format',
+        'json',
+      ],
+      { cwd: repo },
+    );
+
+    expect(run1.exitCode).toBe(0);
+    const json1 = JSON.parse(run1.stdout) as {
+      scopedComponents: string[];
+      drift: { healthScore: number; errorCount: number };
+      behavioral: { score: number; cache: { hits: number; misses: number } };
+    };
+    expect(json1.scopedComponents).toEqual(['Button']);
+    expect(json1.drift.healthScore).toBe(100);
+    expect(json1.drift.errorCount).toBe(0);
+    expect(json1.behavioral.score).toBe(100);
+    expect(json1.behavioral.cache.hits).toBe(0);
+    expect(json1.behavioral.cache.misses).toBeGreaterThan(0);
+
+    // Verify artifact files match action/action.yml contract
+    const savedReport = JSON.parse(await readFile(reportPath, 'utf8')) as {
+      drift: { healthScore: number; errorCount: number };
+      behavioral: { score: number };
+      scopedComponents: string[];
+    };
+    expect(savedReport.drift.healthScore).toBe(100);
+    expect(savedReport.behavioral.score).toBe(100);
+    expect(savedReport.scopedComponents).toEqual(['Button']);
+
+    const savedSummary = await readFile(summaryPath, 'utf8');
+    expect(savedSummary).toContain('<!-- ds-lint:pr-report -->');
+    expect(savedSummary).toContain('Button');
+
+    // Run 2: Identical run hits FileEvalCache 100%
+    const run2 = await runCliAsync(
+      [
+        'eval',
+        '--dry-run',
+        '--mode',
+        'scoped',
+        '--changed-files',
+        'src/components/Button.tsx',
+        '--format',
+        'json',
+      ],
+      { cwd: repo },
+    );
+
+    expect(run2.exitCode).toBe(0);
+    const json2 = JSON.parse(run2.stdout) as {
+      behavioral: { cache: { hits: number; misses: number } };
+    };
+    expect(json2.behavioral.cache.hits).toBe(json1.behavioral.cache.misses);
+    expect(json2.behavioral.cache.misses).toBe(0);
+  });
+
+  it('detects behavioral regressions, generates guardrail patch diffs, and respects --fail-on-regression', async () => {
+    const repo = await createTempRepo('ds-lint-eval-regress-');
+    await mkdir(join(repo, 'src', 'components'), { recursive: true });
+    await mkdir(join(repo, 'styles'), { recursive: true });
+
+    await writeFile(
+      join(repo, 'src', 'components', 'Button.tsx'),
+      [
+        'export interface ButtonProps {',
+        "  variant: 'primary' | 'danger';",
+        "  scale?: 's' | 'm' | 'l';",
+        '}',
+        'export function Button(props: ButtonProps) {',
+        '  return <button>{props.variant}</button>;',
+        '}',
+      ].join('\n'),
+      'utf8',
+    );
+    await writeFile(
+      join(repo, 'styles', 'tokens.css'),
+      ':root {\n  --acme-color-primary: #0055ff;\n}\n',
+      'utf8',
+    );
+    expect((await runCliAsync(['compile'], { cwd: repo })).exitCode).toBe(0);
+
+    // Advisory by default (exit 0 even when regressed)
+    const advisory = await runCliAsync(
+      [
+        'eval',
+        '--dry-run',
+        '--mock-mode',
+        'hallucinating',
+        '--baseline-score',
+        '96',
+        '--cache-dir',
+        '.cache-advisory',
+        '--format',
+        'json',
+      ],
+      { cwd: repo },
+    );
+    expect(advisory.exitCode).toBe(0);
+    const advJson = JSON.parse(advisory.stdout) as {
+      behavioral: { regressed: boolean; scoreDelta: number; topHallucinations: unknown[] };
+      suggestedPatch: { hasChanges: boolean; guardrailNotes: string[]; unifiedDiff: string };
+      prCommentMarkdown: string;
+    };
+    expect(advJson.behavioral.regressed).toBe(true);
+    expect(advJson.behavioral.scoreDelta).toBeLessThan(0);
+    expect(advJson.behavioral.topHallucinations.length).toBeGreaterThan(0);
+    expect(advJson.suggestedPatch.hasChanges).toBe(true);
+    expect(advJson.suggestedPatch.guardrailNotes.length).toBeGreaterThan(0);
+    expect(advJson.suggestedPatch.unifiedDiff).toContain('## Hallucination Guardrails');
+    expect(advJson.prCommentMarkdown).toContain('Suggested `AGENTS.md` Patch');
+
+    // Blocking when --fail-on-regression is set
+    const blocking = await runCliAsync(
+      [
+        'eval',
+        '--dry-run',
+        '--mock-mode',
+        'hallucinating',
+        '--baseline-score',
+        '96',
+        '--fail-on-regression',
+        '--cache-dir',
+        '.cache-advisory',
+      ],
+      { cwd: repo },
+    );
+    expect(blocking.exitCode).toBe(1);
+    expect(blocking.stdout).toContain('Behavioral Eval');
+  });
+});

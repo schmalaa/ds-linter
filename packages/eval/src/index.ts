@@ -100,3 +100,6 @@ export function gradeEvalSuite(
 
 export * from './extractors/index.js';
 export * from './grader/index.js';
+export * from './pr/index.js';
+export * from './runner/index.js';
+export * from './reporters/index.js';

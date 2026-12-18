@@ -159,13 +159,13 @@ Tie pricing to **value (repos / PRs)**, not seats—design system teams are smal
 - [ ] Record a <2-minute demo GIF and publish `ds-lint` to npm (`README.md` authored)
 
 ### Phase 3: Behavioral Eval Engine & GitHub Action (Weeks 6–8)
-- [ ] Build PR diff analyzer to map changed component/token/context files → affected `ComponentContract` entries
-- [ ] Build scoped prompt generator targeting only PR-modified components
-- [ ] Build multi-model eval runner (supporting BYOK for Anthropic, Google, OpenAI) with hash-based caching
-- [ ] Package as a GitHub Action (`ds-lint/eval-action`) that runs directly in the user's CI runner
-- [ ] Implement PR comment reporter (static drift summary + behavioral compliance diff + specific hallucination examples)
-- [ ] Add suggested `AGENTS.md` patch generation (or companion PR creation via GitHub App)
-- [ ] Build lightweight SaaS dashboard (GitHub App auth, repo history trendline, model breakdown) — *only after Action works cleanly end-to-end*
+- [x] Build PR diff analyzer to map changed component/token/context files → affected `ComponentContract` entries
+- [x] Build scoped prompt generator targeting only PR-modified components
+- [x] Build multi-model eval runner (supporting BYOK for Anthropic, Google, OpenAI) with hash-based caching
+- [x] Package as a GitHub Action (`action/action.yml`) that runs directly in the user's CI runner
+- [x] Implement PR comment reporter (static drift summary + behavioral compliance diff + specific hallucination examples)
+- [x] Add suggested `AGENTS.md` patch generation (plus GitHub API companion PR creator)
+- [ ] Build lightweight SaaS dashboard (GitHub App auth, repo history trendline, model breakdown) — *only after Action works cleanly end-to-end with design partners*
 
 ### Phase 4: Private Beta & Soft Launch (Weeks 9–10)
 - [ ] Reach out to 10–15 design system engineers (benchmark readers, LinkedIn, Design Systems Slack)

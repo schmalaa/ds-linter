@@ -8,12 +8,13 @@ import {
 } from '@ds-linter/core';
 import { runCheckCommand } from './commands/check.js';
 import { runCompileCommand } from './commands/compile.js';
+import { runEvalCommand } from './commands/eval.js';
 import { runInitCommand } from './commands/init.js';
 
 export * from './config.js';
 export * from './loader.js';
 
-export type CliCommand = 'init' | 'check' | 'compile' | 'schema' | 'rules' | 'help';
+export type CliCommand = 'init' | 'check' | 'compile' | 'eval' | 'schema' | 'rules' | 'help';
 
 export interface CliResult {
   exitCode: number;
@@ -36,6 +37,7 @@ Commands:
   init       Auto-detect framework, tokens, and context files; write ds-lint.config.json
   check      Run deterministic code-to-context drift checks and score Context Health (0-100)
   compile    Generate or update token-optimized component docs inside managed AGENTS.md markers
+  eval       Run PR-scoped behavioral evals, hash caching, and PR comment / patch generation
   schema     Print the canonical ComponentContract JSON Schema (v${COMPONENT_CONTRACT_SCHEMA_VERSION})
   rules      List all registered deterministic grading and drift rules
   help       Show this help message
@@ -47,7 +49,19 @@ Options:
   --format json           Output structured JSON (agent-friendly)
   --strict                Exit non-zero on warnings as well as errors (\`check\`)
   --force                 Overwrite existing ds-lint.config.json (\`init\`)
-  --dry-run               Preview compiled Markdown without writing to disk (\`compile\`)
+  --dry-run               Preview compiled Markdown (\`compile\`) or run mock eval providers (\`eval\`)
+  --mode <scoped|full>    Evaluation scoping mode (\`eval\`, default: scoped)
+  --base-ref <ref>        Git base ref for PR diff scoping (\`eval\`)
+  --changed-files <list>  Comma-separated changed files override (\`eval\`)
+  --cache-dir <path>      Hash-based eval cache directory (\`eval\`, default: .ds-lint-cache)
+  --pass-threshold <0-100> Minimum task compliance pass threshold (\`eval\`, default: 90)
+  --baseline-score <0-100> Optional baseline compliance score for regression detection (\`eval\`)
+  --fail-on-drift         Exit non-zero on static drift errors (\`eval\`, default: true)
+  --no-fail-on-drift      Do not exit non-zero on static drift errors (\`eval\`)
+  --fail-on-regression    Exit non-zero on behavioral compliance regression (\`eval\`, default: false)
+  --post-comment          Post/update sticky GitHub PR comment when running in PR CI (\`eval\`)
+  --report-out <path>     Write full JSON eval report to file (\`eval\`)
+  --summary-out <path>    Write PR comment / step summary Markdown to file (\`eval\`)
   --include-deprecated    Include deprecated components/props/tokens in compiled docs
   --include-css-parts     Include CSS ::part() entries in compiled docs
   --version, -v           Show CLI version
@@ -122,7 +136,12 @@ export function runCli(argv: string[]): CliResult {
   const builtin = runSyncBuiltins(rawCommand, rest);
   if (builtin) return builtin;
 
-  if (rawCommand === 'init' || rawCommand === 'check' || rawCommand === 'compile') {
+  if (
+    rawCommand === 'init' ||
+    rawCommand === 'check' ||
+    rawCommand === 'compile' ||
+    rawCommand === 'eval'
+  ) {
     return {
       exitCode: 1,
       stdout: '',
@@ -176,6 +195,74 @@ export async function runCliAsync(argv: string[], options?: RunCliOptions): Prom
         dryRun: hasFlag(rest, '--dry-run'),
         includeDeprecated: hasFlag(rest, '--include-deprecated'),
         includeCssParts: hasFlag(rest, '--include-css-parts') ? true : undefined,
+        formatJson,
+      });
+    }
+
+    if (rawCommand === 'eval') {
+      const modeArg = getFlagValue(rest, '--mode');
+      if (modeArg !== undefined && modeArg !== 'scoped' && modeArg !== 'full') {
+        throw new Error(`Invalid --mode "${modeArg}". Expected "scoped" or "full".`);
+      }
+
+      const passThresholdArg = getFlagValue(rest, '--pass-threshold');
+      const passThreshold = passThresholdArg !== undefined ? Number(passThresholdArg) : 90;
+      if (!Number.isFinite(passThreshold) || passThreshold < 0 || passThreshold > 100) {
+        throw new Error(
+          `Invalid --pass-threshold "${passThresholdArg ?? ''}". Expected a number 0-100.`,
+        );
+      }
+
+      const baselineScoreArg = getFlagValue(rest, '--baseline-score');
+      const baselineScore = baselineScoreArg !== undefined ? Number(baselineScoreArg) : undefined;
+      if (
+        baselineScore !== undefined &&
+        (!Number.isFinite(baselineScore) || baselineScore < 0 || baselineScore > 100)
+      ) {
+        throw new Error(
+          `Invalid --baseline-score "${baselineScoreArg ?? ''}". Expected a number 0-100.`,
+        );
+      }
+
+      const mockModeArg = getFlagValue(rest, '--mock-mode');
+      if (
+        mockModeArg !== undefined &&
+        mockModeArg !== 'compliant' &&
+        mockModeArg !== 'hallucinating'
+      ) {
+        throw new Error(
+          `Invalid --mock-mode "${mockModeArg}". Expected "compliant" or "hallucinating".`,
+        );
+      }
+
+      const changedFilesRaw = getFlagValue(rest, '--changed-files');
+      const changedFiles = changedFilesRaw
+        ? changedFilesRaw
+            .split(',')
+            .map((f) => f.trim())
+            .filter((f) => f.length > 0)
+        : undefined;
+
+      const failOnDrift = !hasFlag(rest, '--no-fail-on-drift');
+      const postComment = hasFlag(rest, '--post-comment') && !hasFlag(rest, '--no-post-comment');
+
+      return await runEvalCommand({
+        cwd,
+        configPath: getFlagValue(rest, '--config'),
+        mode: modeArg ?? 'scoped',
+        baseRef: getFlagValue(rest, '--base-ref'),
+        changedFiles,
+        dryRun: hasFlag(rest, '--dry-run'),
+        mockMode: mockModeArg,
+        failOnDrift,
+        failOnRegression: hasFlag(rest, '--fail-on-regression'),
+        passThreshold,
+        baselineScore,
+        cacheDir: getFlagValue(rest, '--cache-dir') ?? '.ds-lint-cache',
+        postComment,
+        ci: hasFlag(rest, '--ci'),
+        reportOut: getFlagValue(rest, '--report-out'),
+        summaryOut: getFlagValue(rest, '--summary-out'),
         formatJson,
       });
     }

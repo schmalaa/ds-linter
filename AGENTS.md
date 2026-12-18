@@ -11,8 +11,9 @@ This is an **npm workspaces** TypeScript monorepo (ESM, Node `>=22`, `tsc -b` pr
 | Workspace | Package Name | Responsibility |
 | :--- | :--- | :--- |
 | `packages/core` | `@ds-linter/core` | Canonical `ComponentContract` Zod v4 schema (`v1.0.0`), source ingestors (`custom-elements.json`, React/TS, W3C DTCG & CSS tokens), the 5 deterministic grading rules + 4 static drift rules, and exact `0–100` scoring formulas. |
-| `packages/eval` | `@ds-linter/eval` | AST/HTML/CSS code extractors (`typescript`, `parse5`, `postcss`), deterministic `tsc` compilation gate, and behavioral eval suite grader. |
-| `packages/cli` | `@ds-linter/cli` | Open-core `ds-lint` CLI (`init`, `check`, `compile`, `schema`, `rules`) with `--format json` agent-friendly output. |
+| `packages/eval` | `@ds-linter/eval` | AST/HTML/CSS code extractors (`typescript`, `parse5`, `postcss`), deterministic `tsc` compilation gate, PR diff scoping, multi-model BYOK eval runner + hash cache, and GitHub PR comment/API reporters. |
+| `packages/cli` | `@ds-linter/cli` | Open-core `ds-lint` CLI (`init`, `check`, `compile`, `eval`, `schema`, `rules`) with `--format json` agent-friendly output. |
+| `action` | — | Composite GitHub Action (`action/action.yml`) executing `ds-lint eval` inside the consumer's own CI runner with PR comment reporting and step summaries. |
 | `benchmarks` | `@ds-linter/benchmarks` | Phase 1 Agent-Readiness Benchmark corpus, BYOK model adapters, dry-run/live runner, and Markdown/JSON leaderboard generator. |
 | `apps/web` | — | Zero-dependency promotional & educational website (`index.html`, `styles.css`, `app.js`, `server.mjs`) with interactive rules, CLI, scoring, and leaderboard demos. |
 | `docs/spec.md` | — | Normative specification for `ComponentContract`, grading rules, and scoring formulas. |

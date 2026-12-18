@@ -1,0 +1,240 @@
+name: 'DS-Linter Agent-Readiness Gate'
+description: 'Runs deterministic code-to-context drift checks and scoped behavioral evals for design system PRs directly inside your CI runner.'
+author: 'ds-linter'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  mode:
+    description: 'Evaluation scoping mode: "scoped" (PR-affected components only) or "full" (entire ComponentContract).'
+    required: false
+    default: 'scoped'
+  working-directory:
+    description: 'Target design system directory relative to the repository root.'
+    required: false
+    default: '.'
+  config:
+    description: 'Optional path to ds-lint.config.json.'
+    required: false
+    default: ''
+  base-ref:
+    description: 'Git base ref for PR diff scoping (defaults to origin/$GITHUB_BASE_REF on pull_request events).'
+    required: false
+    default: ''
+  dry-run:
+    description: 'Run static drift and scoped planning without calling external LLM APIs.'
+    required: false
+    default: 'false'
+  fail-on-drift:
+    description: 'Exit non-zero when static code-to-context drift errors are detected.'
+    required: false
+    default: 'true'
+  fail-on-regression:
+    description: 'Exit non-zero when behavioral compliance regresses below baseline or pass threshold.'
+    required: false
+    default: 'false'
+  pass-threshold:
+    description: 'Minimum 0-100 Behavioral Compliance Score required for a task to pass.'
+    required: false
+    default: '90'
+  cache-dir:
+    description: 'Directory for deterministic hash-based eval result caching.'
+    required: false
+    default: '.ds-lint-cache'
+  post-comment:
+    description: 'Post or update a sticky DS-Linter PR comment with drift, compliance, hallucinations, and suggested AGENTS.md patch.'
+    required: false
+    default: 'true'
+  github-token:
+    description: 'GitHub token with pull-requests:write permission for posting PR comments.'
+    required: false
+    default: ${{ github.token }}
+  cli-package:
+    description: 'NPM package specifier used with npx when no local ds-lint binary is present.'
+    required: false
+    default: '@ds-linter/cli'
+
+outputs:
+  health-score:
+    description: '0-100 static Context Health Score.'
+    value: ${{ steps.ds-lint-eval.outputs.health-score }}
+  compliance-score:
+    description: '0-100 Behavioral Compliance Score (empty when behavioral evals were skipped).'
+    value: ${{ steps.ds-lint-eval.outputs.compliance-score }}
+  drift-errors:
+    description: 'Total count of static code-to-context drift errors.'
+    value: ${{ steps.ds-lint-eval.outputs.drift-errors }}
+  scoped-components:
+    description: 'Comma-separated list of components targeted by this PR run.'
+    value: ${{ steps.ds-lint-eval.outputs.scoped-components }}
+  report-path:
+    description: 'Path to the structured JSON evaluation report written by ds-lint eval.'
+    value: ${{ steps.ds-lint-eval.outputs.report-path }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Check Node.js version
+      id: node-check
+      shell: bash
+      run: |
+        if command -v node >/dev/null 2>&1; then
+          MAJOR="$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)"
+          if [ "${MAJOR:-0}" -ge 22 ]; then
+            echo "needs-setup=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+        fi
+        echo "needs-setup=true" >> "$GITHUB_OUTPUT"
+
+    - name: Setup Node.js 22
+      if: steps.node-check.outputs.needs-setup == 'true'
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+
+    - name: Run DS-Linter Agent-Readiness Eval
+      id: ds-lint-eval
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_WORKING_DIRECTORY: ${{ inputs.working-directory }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_BASE_REF: ${{ inputs.base-ref }}
+        INPUT_DRY_RUN: ${{ inputs.dry-run }}
+        INPUT_FAIL_ON_DRIFT: ${{ inputs.fail-on-drift }}
+        INPUT_FAIL_ON_REGRESSION: ${{ inputs.fail-on-regression }}
+        INPUT_PASS_THRESHOLD: ${{ inputs.pass-threshold }}
+        INPUT_CACHE_DIR: ${{ inputs.cache-dir }}
+        INPUT_POST_COMMENT: ${{ inputs.post-comment }}
+        INPUT_CLI_PACKAGE: ${{ inputs.cli-package }}
+      run: |
+        set -euo pipefail
+
+        TEMP_DIR="${RUNNER_TEMP:-/tmp}"
+        REPORT_PATH="${TEMP_DIR}/ds-lint-eval-report.json"
+        SUMMARY_PATH="${TEMP_DIR}/ds-lint-eval-summary.md"
+
+        CLI_CMD=()
+        LOCAL_MONOREPO_BIN="${ACTION_PATH}/../packages/cli/dist/index.js"
+        CONSUMER_LOCAL_BIN="${INPUT_WORKING_DIRECTORY}/node_modules/.bin/ds-lint"
+
+        if [ -f "$LOCAL_MONOREPO_BIN" ]; then
+          CLI_CMD=(node "$LOCAL_MONOREPO_BIN")
+        elif [ -x "$CONSUMER_LOCAL_BIN" ]; then
+          CLI_CMD=("$CONSUMER_LOCAL_BIN")
+        else
+          CLI_CMD=(npx --yes "$INPUT_CLI_PACKAGE")
+        fi
+
+        ARGS=(
+          eval
+          --ci
+          --dir "$INPUT_WORKING_DIRECTORY"
+          --mode "$INPUT_MODE"
+          --pass-threshold "$INPUT_PASS_THRESHOLD"
+          --cache-dir "$INPUT_CACHE_DIR"
+          --report-out "$REPORT_PATH"
+          --summary-out "$SUMMARY_PATH"
+        )
+
+        if [ -n "$INPUT_CONFIG" ]; then
+          ARGS+=(--config "$INPUT_CONFIG")
+        fi
+
+        if [ -n "$INPUT_BASE_REF" ]; then
+          ARGS+=(--base-ref "$INPUT_BASE_REF")
+        elif [ -n "${GITHUB_BASE_REF:-}" ]; then
+          ARGS+=(--base-ref "origin/${GITHUB_BASE_REF}")
+        fi
+
+        if [ "$INPUT_DRY_RUN" = "true" ]; then
+          ARGS+=(--dry-run)
+        fi
+
+        if [ "$INPUT_FAIL_ON_DRIFT" = "true" ]; then
+          ARGS+=(--fail-on-drift)
+        else
+          ARGS+=(--no-fail-on-drift)
+        fi
+
+        if [ "$INPUT_FAIL_ON_REGRESSION" = "true" ]; then
+          ARGS+=(--fail-on-regression)
+        fi
+
+        if [ "$INPUT_POST_COMMENT" = "true" ]; then
+          ARGS+=(--post-comment)
+        else
+          ARGS+=(--no-post-comment)
+        fi
+
+        set +e
+        "${CLI_CMD[@]}" "${ARGS[@]}"
+        EXIT_CODE=$?
+        set -e
+
+        echo "report-path=${REPORT_PATH}" >> "$GITHUB_OUTPUT"
+
+        if [ -f "$REPORT_PATH" ]; then
+          REPORT_PATH="$REPORT_PATH" SUMMARY_PATH="$SUMMARY_PATH" node -e '
+            const fs = require("node:fs");
+            const reportPath = process.env.REPORT_PATH;
+            const summaryPath = process.env.SUMMARY_PATH;
+            const outputPath = process.env.GITHUB_OUTPUT;
+            const stepSummaryPath = process.env.GITHUB_STEP_SUMMARY;
+
+            try {
+              const raw = fs.readFileSync(reportPath, "utf8");
+              const report = JSON.parse(raw);
+
+              const healthScore =
+                report?.drift?.healthScore ??
+                report?.drift?.health?.score ??
+                "";
+              const complianceScore =
+                report?.behavioral?.score ??
+                report?.behavioral?.overallScore ??
+                "";
+              const driftErrors =
+                report?.drift?.errorCount ??
+                report?.drift?.summary?.errorCount ??
+                0;
+              const scopedComponents = Array.isArray(report?.scopedComponents)
+                ? report.scopedComponents.join(",")
+                : "";
+
+              if (outputPath) {
+                const lines = [
+                  `health-score=${healthScore}`,
+                  `compliance-score=${complianceScore}`,
+                  `drift-errors=${driftErrors}`,
+                  `scoped-components=${scopedComponents}`,
+                ];
+                fs.appendFileSync(outputPath, `${lines.join("\n")}\n`, "utf8");
+              }
+
+              if (stepSummaryPath) {
+                let markdown = "";
+                if (summaryPath && fs.existsSync(summaryPath)) {
+                  markdown = fs.readFileSync(summaryPath, "utf8");
+                } else if (typeof report?.prCommentMarkdown === "string") {
+                  markdown = report.prCommentMarkdown;
+                } else if (typeof report?.markdown === "string") {
+                  markdown = report.markdown;
+                }
+                if (markdown.trim().length > 0) {
+                  fs.appendFileSync(stepSummaryPath, `${markdown.trimEnd()}\n`, "utf8");
+                }
+              }
+            } catch (error) {
+              console.warn(`[ds-lint action] Could not parse report outputs: ${error instanceof Error ? error.message : String(error)}`);
+            }
+          '
+        elif [ -f "$SUMMARY_PATH" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          cat "$SUMMARY_PATH" >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+        exit "$EXIT_CODE"
