@@ -496,10 +496,13 @@ function decodeRouteParam(raw: string): string | null {
 }
 
 /**
- * Creates the lightweight Node `http.Server` serving the Agent-Readiness REST API,
+ * Creates a reusable Node `(req, res)` request listener serving the Agent-Readiness REST API,
  * SVG badge generator, Stripe Checkout integration, and static dashboard UI.
+ * Used both by `createDashboardServer` (local HTTP server) and Vercel Serverless Functions.
  */
-export function createDashboardServer(options: DashboardServerOptions = {}): Server {
+export function createDashboardRequestListener(
+  options: DashboardServerOptions = {},
+): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
   const store: DashboardStore = options.store ?? new MemoryDashboardStore();
   const renderBadgeSvg =
     options.renderBadgeSvg ??
@@ -511,7 +514,7 @@ export function createDashboardServer(options: DashboardServerOptions = {}): Ser
   const publicDir = options.publicDir ?? fileURLToPath(new URL('../public', import.meta.url));
   const apiToken = options.apiToken?.trim() || undefined;
 
-  return createServer(async (req, res) => {
+  return async (req: IncomingMessage, res: ServerResponse) => {
     try {
       const method = (req.method ?? 'GET').toUpperCase();
       const rawUrl = req.url ?? '/';
@@ -752,5 +755,16 @@ export function createDashboardServer(options: DashboardServerOptions = {}): Ser
         res.end();
       }
     }
+  };
+}
+
+/**
+ * Creates the lightweight Node `http.Server` serving the Agent-Readiness REST API,
+ * SVG badge generator, Stripe Checkout integration, and static dashboard UI.
+ */
+export function createDashboardServer(options: DashboardServerOptions = {}): Server {
+  const listener = createDashboardRequestListener(options);
+  return createServer((req, res) => {
+    void listener(req, res);
   });
 }
