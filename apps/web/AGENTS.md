@@ -1,20 +1,20 @@
 # AGENTS.md — `apps/web` (Promotional & Educational Site)
 
-> Zero-dependency static site (`index.html`, `styles.css`, `app.js`, `server.mjs`) tailored for **Business Leaders**, **Designers**, and **Developers**. Deploys directly to Vercel, Cloudflare Pages, or GitHub Pages with no build step.
+> Zero-dependency, scannable, toggle-free editorial site (`index.html`, `styles.css`, `app.js`, `server.mjs`) with 1-click downloadable briefs (`downloads/`) and clean `@media print` PDF support.
 
 ## File Map
 
-- `index.html` — Semantic HTML5 landing page with ARIA tablists and landmarks.
-- `styles.css` — Obsidian dark palette (`#090b10` / `#11151f`), semantic emerald/cyan/amber/rose diagnostic tokens, persona accents, responsive layout.
-- `app.js` — Vanilla ES module powering persona lens switcher, hero before/after widget, 3-stage architecture explorer, 5+4 rules explorer (TSX/HTML switcher), workflow tabs, live `0–100` scoring calculator, filterable leaderboard with inline SVG badges, and interactive OSS badge/submission builder.
-- `server.mjs` — Zero-dep Node 22 preview server (`npm run web:dev` -> `http://localhost:4173`) with path-traversal protection.
+- `index.html` — Single-scroll semantic HTML5 page tailored naturally for **Business Leaders**, **Designers**, and **Developers** (no tab/toggle clutter).
+- `styles.css` — Dark obsidian palette + generous typography + dedicated white-paper `@media print` PDF stylesheet.
+- `app.js` — Minimal vanilla JS (~70 lines): 1-click copy buttons, `window.print()` PDF button, and mobile menu toggle.
+- `downloads/` — Direct 1-click downloadable files: `ds-linter-executive-brief.md`, `ds-linter-design-guide.md`, `ds-linter-developer-guide.md`, `ds-lint-action.yml`.
+- `server.mjs` — Zero-dep Node 22 preview server (`npm run web:dev` -> `http://localhost:4173`).
 
-## Critical Invariants & Pitfalls
+## Design Principles (Do Not Regress)
 
-1. **Stay zero-dependency:** Do not add build tools or npm dependencies to `apps/web/`.
-2. **Sync with `@ds-linter/core`:** Scoring simulator math, badge color thresholds (`>=90` `#10b981`, `>=80` `#38bdf8`, `>=70` `#f59e0b`, `<70` `#f43f5e`), rule IDs, and CLI flags (`npx ds-lint badge --out agent-readiness-badge.svg`) must match `packages/core` and `packages/cli`.
-3. **Public repo URLs:** External doc/issue links point to `https://github.com/schmalaa/ds-linter` (never relative `../../` links that 404 under `server.mjs`).
-4. **Windows sandbox smoke-testing:** Start `server.mjs` and probe HTTP `200` on `/`, `/styles.css`, `/app.js` within the **same** command, then stop it cleanly.
+1. **No excessive tabs or toggles:** Humans scan, they don't click through multi-layer widgets. Keep core information directly visible in one clean vertical flow.
+2. **Always downloadable:** Keep `downloads/*` synced with pricing, rule IDs, CLI commands, and `@media print` styling.
+3. **Zero external dependencies:** No bundler or npm dependencies in `apps/web/`.
 
 ## Fast Verification
 
