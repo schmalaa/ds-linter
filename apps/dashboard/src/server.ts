@@ -17,6 +17,7 @@ export const DASHBOARD_API_VERSION = '0.0.1' as const;
 
 export interface DashboardServerOptions {
   store?: DashboardStore;
+  storageBackend?: 'postgres' | 'file' | 'memory';
   apiToken?: string;
   stripeSecretKey?: string;
   stripeTeamPriceId?: string;
@@ -513,6 +514,7 @@ export function createDashboardRequestListener(
       }));
   const publicDir = options.publicDir ?? fileURLToPath(new URL('../public', import.meta.url));
   const apiToken = options.apiToken?.trim() || undefined;
+  const storageBackend = options.storageBackend ?? 'memory';
 
   return async (req: IncomingMessage, res: ServerResponse) => {
     try {
@@ -528,7 +530,11 @@ export function createDashboardRequestListener(
           sendJson(res, 405, { error: 'Method Not Allowed' });
           return;
         }
-        sendJson(res, 200, { status: 'ok', version: DASHBOARD_API_VERSION });
+        sendJson(res, 200, {
+          status: 'ok',
+          version: DASHBOARD_API_VERSION,
+          storage: storageBackend,
+        });
         return;
       }
 

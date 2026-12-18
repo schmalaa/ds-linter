@@ -18,6 +18,10 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
-    "@ds-linter/core": "*"
+    "@ds-linter/core": "*",
+    "pg": "^8.14.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.11.11"
   }
 }

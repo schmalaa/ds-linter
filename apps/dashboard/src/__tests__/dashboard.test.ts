@@ -203,7 +203,7 @@ describe('Dashboard HTTP Server', () => {
 
     const healthRes = await fetch(`${baseUrl}/api/health`);
     expect(healthRes.status).toBe(200);
-    expect(await healthRes.json()).toEqual({ status: 'ok', version: '0.0.1' });
+    expect(await healthRes.json()).toEqual({ status: 'ok', version: '0.0.1', storage: 'memory' });
 
     const reposRes = await fetch(`${baseUrl}/api/repos`);
     expect(reposRes.status).toBe(200);
