@@ -42,17 +42,16 @@
         </a>
 
         <nav class="nav-links" aria-label="Primary navigation">
-          <a href="#audiences">Who It's For</a>
-          <a href="#how-it-works">How It Works</a>
-          <a href="#checks">What It Catches</a>
-          <a href="#proof">Proof</a>
-          <a href="#downloads">Downloads</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#checks">Checks</a>
           <a href="#pricing">Pricing</a>
+          <a href="https://github.com/schmalaa/ds-linter" target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>
         </nav>
 
         <div class="header-actions">
-          <button type="button" class="btn btn-ghost btn-sm" data-print-pdf>Save PDF</button>
-          <a class="btn btn-primary btn-sm" href="#downloads">Download Briefs</a>
+          <a class="btn btn-primary btn-sm" href="#downloads">Downloads</a>
           <button
             type="button"
             class="mobile-toggle"
@@ -67,12 +66,13 @@
       </div>
 
       <nav class="mobile-nav" id="mobile-nav" hidden aria-label="Mobile navigation">
-        <a href="#audiences">Who It's For</a>
-        <a href="#how-it-works">How It Works</a>
-        <a href="#checks">What It Catches</a>
-        <a href="#proof">Proof</a>
-        <a href="#downloads">Downloads</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#checks">Checks</a>
         <a href="#pricing">Pricing</a>
+        <a href="#downloads">Downloads</a>
+        <a href="https://github.com/schmalaa/ds-linter" target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>
       </nav>
     </header>
 
@@ -371,9 +371,10 @@
             <p class="eyebrow">Measurable Results &amp; Transparent Scoring</p>
             <h2>One 0-100 score every team can trust.</h2>
             <p class="section-sub">
-              No black-box grading. Phase 1 offline dry-run benchmarks across four major open-source
-              libraries jumped from <strong>58/100 (F)</strong> baseline to
-              <strong>100/100 (A)</strong> with compiled context (<strong>+42 pts</strong>).
+              No black-box grading. Across 80 live benchmark runs (<code>gemini-3.8-flash</code> and
+              <code>qwen3:14b</code>) on four major open-source libraries, compiled
+              <code>AGENTS.md</code> contracts lifted pass rate from <strong>68% to 78%</strong>
+              (and from <strong>65% to 85%</strong> on <code>gemini-3.8-flash</code>).
             </p>
           </div>
 
@@ -427,51 +428,51 @@
                   <th>Framework</th>
                   <th>Baseline</th>
                   <th>Compiled Context</th>
-                  <th>Lift</th>
+                  <th>Pass Rate</th>
                   <th>Top Trap Caught</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>Mantine</strong></td>
-                  <td>React</td>
-                  <td><span class="score-pill score-warn">61 (D)</span></td>
-                  <td><span class="score-pill score-pass">100 (A)</span></td>
-                  <td class="delta-pass">+39 pts</td>
-                  <td><code>invalid-enum-value</code> (<code>variant</code>)</td>
-                </tr>
-                <tr>
                   <td><strong>Primer React</strong></td>
                   <td>React</td>
-                  <td><span class="score-pill score-warn">61 (D)</span></td>
-                  <td><span class="score-pill score-pass">100 (A)</span></td>
-                  <td class="delta-pass">+39 pts</td>
-                  <td><code>invalid-enum-value</code> (<code>size</code>)</td>
+                  <td><span class="score-pill score-warn">85 (B)</span></td>
+                  <td><span class="score-pill score-pass">93 (A)</span></td>
+                  <td class="delta-pass">50% → 80% (+8 pts)</td>
+                  <td><code>hallucinated-prop</code> (<code>leadingVisual</code>, 23x)</td>
                 </tr>
                 <tr>
-                  <td><strong>Shoelace / Web Awesome</strong></td>
-                  <td>Web Components</td>
-                  <td><span class="score-pill score-fail">55 (F)</span></td>
-                  <td><span class="score-pill score-pass">100 (A)</span></td>
-                  <td class="delta-pass">+45 pts</td>
-                  <td><code>invalid-enum-value</code> (<code>size</code>)</td>
+                  <td><strong>Mantine</strong></td>
+                  <td>React</td>
+                  <td><span class="score-pill score-pass">91 (A)</span></td>
+                  <td><span class="score-pill score-pass">92 (A)</span></td>
+                  <td class="delta-pass">60% → 70% (+1 pt)</td>
+                  <td><code>hallucinated-prop</code> (<code>icon</code>, 66x)</td>
                 </tr>
                 <tr>
                   <td><strong>Spectrum Web Components</strong></td>
                   <td>Web Components</td>
-                  <td><span class="score-pill score-fail">54 (F)</span></td>
-                  <td><span class="score-pill score-pass">100 (A)</span></td>
-                  <td class="delta-pass">+46 pts</td>
-                  <td><code>invalid-enum-value</code> (<code>size</code>)</td>
+                  <td><span class="score-pill score-warn">86 (B)</span></td>
+                  <td><span class="score-pill score-warn">89 (B)</span></td>
+                  <td class="delta-pass">60% → 60% (+3 pts)</td>
+                  <td><code>raw-style-bypass</code> (<code>gap</code>, 24x)</td>
+                </tr>
+                <tr>
+                  <td><strong>Shoelace / Web Awesome</strong></td>
+                  <td>Web Components</td>
+                  <td><span class="score-pill score-pass">97 (A)</span></td>
+                  <td><span class="score-pill score-pass">96 (A)</span></td>
+                  <td>100% → 100% (-1 pt)</td>
+                  <td><code>hallucinated-prop</code> (<code>type</code>, 17x)</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <p class="table-footnote">
-            Offline Phase 1 dry-run benchmark across 5 enterprise UI tasks × 3 model profiles.
-            Run live against your own API keys with
-            <code>npx tsx benchmarks/src/runner.ts --mode both</code>, or
+            Live Phase 1 benchmark: 4 design systems × 5 enterprise UI tasks × 2 modes across
+            <code>gemini-3.8-flash</code> (65% → 85% pass rate) and <code>qwen3:14b</code> (70% pass
+            rate). Reproduce with <code>npm run benchmark:live</code>, or
             <a
               href="https://github.com/schmalaa/ds-linter/issues/new?title=Leaderboard+Submission%3A+%5BDesign+System+Name%5D"
               target="_blank"

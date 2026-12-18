@@ -145,7 +145,7 @@ Tie pricing to **value (repos / PRs)**, not seats—design system teams are smal
 - [x] Write 5 standardized enterprise UI benchmark prompts (data table with actions, validated form, destructive modal, filterable toolbar, settings panel)
 - [x] Build deterministic grader (`tsc` + AST validator + raw CSS/token checker)
 - [x] Verify zero/minimal false positives by manually auditing a sample of graded outputs
-- [ ] Run live benchmark across 2–3 frontier models on baseline vs. compiled docs (`ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY`)
+- [x] Run live benchmark across 2–3 frontier models on baseline vs. compiled docs (`gemini-3.8-flash` + `qwen3:14b`, 80 live runs; results published on `ds-linter-web.vercel.app`)
 - [ ] Publish benchmark write-up + public Agent-Readiness Leaderboard and collect email/waitlist signups
 
 ### Phase 2: Open-Core CLI MVP (Weeks 3–5)
