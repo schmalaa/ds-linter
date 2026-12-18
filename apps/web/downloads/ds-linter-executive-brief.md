@@ -1,6 +1,6 @@
 # DS-Linter — Executive Brief (1-Page Overview)
 
-> **Stop AI coding assistants from breaking your design system.**
+> **Catch AI design-system misuse before it slips past review.**
 > Automated code-to-context drift linting and deterministic behavioral evaluation for enterprise design systems.
 
 ---
