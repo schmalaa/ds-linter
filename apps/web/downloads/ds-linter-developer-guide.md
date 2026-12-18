@@ -1,47 +1,55 @@
-# DS-Linter — Developer Quickstart & Architecture Reference
+# ds-linter: Developer Quickstart
 
-> Zero LLM-as-a-judge. 100% deterministic TypeScript AST, `parse5` HTML/Lit, and PostCSS token validation.
+All grading is deterministic. We use the TypeScript compiler API, parse5 for HTML/Lit, and PostCSS for styles. No LLM is involved in scoring.
 
 ---
 
-## 60-Second Local Quickstart
+## Quickstart
 
 ```bash
-# 1. Auto-detect React/TS, custom-elements.json, DTCG/CSS tokens, and AGENTS.md
+# Detect your components, tokens, and docs, then write ds-lint.config.json
 npx @ds-linter/cli init
 
-# 2. Check for code-to-context drift & print 0-100 Context Health Score
+# Compare docs to code and print a 0-100 Context Health Score
 npx @ds-linter/cli check
 
-# 3. Structured JSON output so local coding agents (Claude Code, Cursor, Antigravity) self-heal docs
+# Same thing as JSON, so a local agent (Claude Code, Cursor, etc.) can fix the docs
 npx @ds-linter/cli check --format json
 
-# 4. Sync token-optimized component contracts inside managed markers without touching human prose
+# Regenerate the managed API section of AGENTS.md (your own writing is left alone)
 npx @ds-linter/cli compile
 
-# 5. Run PR-scoped behavioral evals locally (offline dry-run or BYOK API keys)
+# Run behavioral evals for changed components (offline mock, or bring your own keys)
 npx @ds-linter/cli eval --dry-run --mode scoped
 
-# 6. Generate a README SVG badge
+# Make a README badge
 npx @ds-linter/cli badge --out agent-readiness-badge.svg
 ```
 
-## Supported Source Ingestors (Normalized to `ComponentContract v1.0.0`)
-- **Web Components:** Custom Elements Manifest (`custom-elements.json`)
-- **React / TypeScript:** Official TypeScript Compiler API (`export function`, `React.FC`, `forwardRef`, `memo`, compound subcomponents, JSDoc)
-- **Design Tokens:** W3C DTCG JSON (`$value`, `$type` inheritance, `$root`, aliases) & CSS custom properties (`:root` / `:host`)
+## What it reads
 
-## The 5 Canonical Deterministic Grading Rules
-1. `behavioral/hallucinated-prop` — Prop or HTML attribute not declared in `ComponentContract`
-2. `behavioral/invalid-enum-value` — Literal value outside allowed union/enum literals
-3. `behavioral/missing-required-prop` — Omitted `required: true` prop
-4. `behavioral/invalid-slot-or-event` — Undeclared named `slot="..."` or custom event listener
-5. `behavioral/raw-style-bypass` — Hardcoded color or pixel literal bypassing design tokens
+Everything gets normalized into one `ComponentContract` (v1.0.0).
 
-## Static Drift Rules (`ds-lint check`)
-- `drift/hallucination-trap` · `drift/blind-spot` · `drift/invalid-code-example` · `drift/context-bloat`
+- Web Components: `custom-elements.json`
+- React/TypeScript: via the TS compiler API. Handles `export function`, `React.FC`, `forwardRef`, `memo`, compound components, and JSDoc.
+- Tokens: W3C DTCG JSON and CSS custom properties on `:root` / `:host`
 
-## Programmatic SDK
+## Behavioral rules
+
+| Rule | Flags |
+| :--- | :--- |
+| `behavioral/hallucinated-prop` | A prop or attribute the component doesn't declare |
+| `behavioral/invalid-enum-value` | A value outside the allowed set |
+| `behavioral/missing-required-prop` | A required prop that wasn't passed |
+| `behavioral/invalid-slot-or-event` | A slot name or custom event that doesn't exist |
+| `behavioral/raw-style-bypass` | A hardcoded color or pixel value where a token exists |
+
+## Doc drift rules (`ds-lint check`)
+
+`drift/hallucination-trap`, `drift/blind-spot`, `drift/invalid-code-example`, `drift/context-bloat`
+
+## Using it as a library
+
 ```ts
 import { ingestReactContract } from '@ds-linter/core';
 import { gradeCode } from '@ds-linter/eval';
@@ -52,4 +60,5 @@ console.log(result.compliance.score, result.diagnostics);
 ```
 
 ---
-**Full Normative Spec:** https://github.com/schmalaa/ds-linter/blob/main/docs/spec.md
+
+Full spec: https://github.com/schmalaa/ds-linter/blob/main/docs/spec.md

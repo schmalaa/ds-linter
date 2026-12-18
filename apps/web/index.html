@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ds-linter — Keep AI Coding Agents Faithful to Your Design System</title>
+    <title>ds-linter | Keep AI Coding Agents Faithful to Your Design System</title>
     <meta
       name="description"
       content="Automatically verify that AI coding assistants follow your real components, design tokens, and docs before code merges. Built for leaders, designers, and developers."
@@ -85,7 +85,7 @@
             <h1>Catch AI design-system misuse before it slips past review.</h1>
             <p class="hero-lead">
               <strong>ds-linter</strong> checks whether Claude, Gemini, and Copilot actually follow
-              your real components, tokens, and docs—catching off-brand styles, invented props, and
+              your real components, tokens, and docs. It flags off-brand styles, invented props, and
               stale instructions before code merges.
             </p>
 
@@ -126,7 +126,7 @@
                   <span class="swatch" style="background: #ff0000" aria-hidden="true"></span>
                   <div>
                     <strong>Raw hex &amp; pixels bypass tokens</strong>
-                    <p>AI writes <code>#ff0000</code> and <code>24px</code>—breaking dark mode and spacing scale.</p>
+                    <p>AI writes <code>#ff0000</code> and <code>24px</code>, which breaks dark mode and your spacing scale.</p>
                   </div>
                 </li>
                 <li>
@@ -194,8 +194,8 @@
               <ul class="bullet-list">
                 <li>Stop AI-generated UI from eroding brand consistency and accessibility.</li>
                 <li>Cut wasted design-review and QA rework cycles before merge.</li>
-                <li>Code stays inside your own CI runner—zero VPC exposure.</li>
-                <li>Flat <strong>$99/mo per repo</strong>—never per-seat pricing.</li>
+                <li>Code stays inside your own CI runner, so nothing leaves your VPC.</li>
+                <li>Flat <strong>$99/mo per repo</strong>. No per-seat pricing.</li>
               </ul>
               <a
                 class="card-link"
@@ -213,7 +213,7 @@
                 <li>Block hardcoded colors and arbitrary pixel spacing automatically.</li>
                 <li>Prevent invented variants and broken component anatomy.</li>
                 <li>Keep <code>DESIGN.md</code> and <code>AGENTS.md</code> synced without manual upkeep.</li>
-                <li>Track adoption with a clear <code>0–100</code> readiness badge.</li>
+                <li>Track adoption with a clear <code>0-100</code> readiness badge.</li>
               </ul>
               <a
                 class="card-link"
@@ -273,8 +273,8 @@
               <h3>Grade deterministically</h3>
               <p>
                 Compares <code>AGENTS.md</code> / <code>DESIGN.md</code> and AI-generated UI
-                against your contract using <code>tsc</code>, AST, and PostCSS—no subjective
-                LLM-as-a-judge.
+                against your contract using <code>tsc</code>, AST, and PostCSS. No AI judge, no
+                guesswork.
               </p>
             </article>
 
@@ -282,7 +282,7 @@
               <span class="step-num">03</span>
               <h3>Gate PRs &amp; auto-sync</h3>
               <p>
-                Tests only the components changed in a PR, posts a clear <code>0–100</code> report
+                Tests only the components changed in a PR, posts a clear <code>0-100</code> report
                 with exact fixes, and updates managed doc blocks with <code>ds-lint compile</code>.
               </p>
             </article>
@@ -297,8 +297,8 @@
             <p class="eyebrow">Deterministic Rules</p>
             <h2>Five checks that eliminate AI design-system drift.</h2>
             <p class="section-sub">
-              Every diagnostic maps to a concrete rule with an actionable fix—plus four static
-              checks for stale docs, blind spots, broken code examples, and token bloat.
+              Every diagnostic maps to a concrete rule with an actionable fix. Four more static
+              checks cover stale docs, blind spots, broken code examples, and token bloat.
             </p>
           </div>
 
@@ -369,7 +369,7 @@
         <div class="container">
           <div class="section-head">
             <p class="eyebrow">Measurable Results &amp; Transparent Scoring</p>
-            <h2>One 0–100 score every team can trust.</h2>
+            <h2>One 0-100 score every team can trust.</h2>
             <p class="section-sub">
               No black-box grading. Phase 1 offline dry-run benchmarks across four major open-source
               libraries jumped from <strong>58/100 (F)</strong> baseline to
@@ -381,7 +381,7 @@
           <div class="two-col formula-grid">
             <article class="card">
               <p class="card-kicker">Static Docs · ds-lint check</p>
-              <h3>Context Health Score (0–100)</h3>
+              <h3>Context Health Score (0-100)</h3>
               <div class="weight-bars">
                 <div class="weight-row">
                   <span>Accuracy (zero hallucination traps)</span>
@@ -400,7 +400,7 @@
 
             <article class="card">
               <p class="card-kicker">PR Evals · ds-lint eval</p>
-              <h3>Behavioral Compliance Score (0–100)</h3>
+              <h3>Behavioral Compliance Score (0-100)</h3>
               <div class="weight-bars">
                 <div class="weight-row">
                   <span>API Adherence (props, enums, slots, events)</span>
@@ -568,7 +568,7 @@ npx @ds-linter/cli badge --out agent-readiness-badge.svg   # Generate README Age
             <p class="eyebrow">Simple Pricing</p>
             <h2>Priced per repository, never per seat.</h2>
             <p class="section-sub">
-              Design system teams are small (2–8 people) supporting hundreds of engineers. Pricing
+              Design system teams are small (2 to 8 people) supporting hundreds of engineers. Pricing
               scales with the component libraries you protect.
             </p>
           </div>
@@ -603,7 +603,7 @@ npx @ds-linter/cli badge --out agent-readiness-badge.svg   # Generate README Age
               <h3>Enterprise</h3>
               <p class="price"><strong>$499+</strong> <span>/ mo</span></p>
               <ul class="bullet-list">
-                <li>Self-hosted runners—private code never leaves your VPC</li>
+                <li>Self-hosted runners. Private code never leaves your VPC.</li>
                 <li>Internal model endpoints (Bedrock, Vertex, Azure OpenAI)</li>
                 <li>Private NPM registry &amp; monorepo ingestion</li>
                 <li>Dedicated onboarding &amp; custom rule packs</li>
