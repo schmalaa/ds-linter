@@ -47,10 +47,10 @@ jobs:
 
       - name: Verify npm authentication
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN || secrets.NPM }}
         run: |
           if [ -z "${NODE_AUTH_TOKEN}" ]; then
-            echo "::error::NPM_TOKEN secret is empty or not accessible. Add it under Settings -> Secrets and variables -> Actions -> Repository secrets."
+            echo "::error::NPM_TOKEN (or NPM) secret is empty or not accessible. Add it under Settings -> Secrets and variables -> Actions -> Repository secrets."
             exit 1
           fi
           npm config set //registry.npmjs.org/:_authToken "${NODE_AUTH_TOKEN}"
@@ -64,7 +64,7 @@ jobs:
             npm publish --workspace=@ds-linter/core --access public
           fi
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN || secrets.NPM }}
 
       - name: Publish @ds-linter/eval
         run: |
@@ -74,7 +74,7 @@ jobs:
             npm publish --workspace=@ds-linter/eval --access public
           fi
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN || secrets.NPM }}
 
       - name: Publish @ds-linter/cli
         run: |
@@ -84,7 +84,7 @@ jobs:
             npm publish --workspace=@ds-linter/cli --access public
           fi
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN || secrets.NPM }}
 
       - name: Create GitHub Release
         env:
