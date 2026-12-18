@@ -1,0 +1,15 @@
+{
+  "name": "@ds-linter/benchmarks",
+  "private": true,
+  "version": "0.0.1",
+  "description": "Phase 1 Agent-Readiness Benchmark harness for open-source design systems.",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "tsc -b --clean"
+  },
+  "dependencies": {
+    "@ds-linter/core": "*",
+    "@ds-linter/eval": "*"
+  }
+}

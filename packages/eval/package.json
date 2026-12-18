@@ -1,0 +1,25 @@
+{
+  "name": "@ds-linter/eval",
+  "version": "0.0.1",
+  "description": "Deterministic AST/token grader and behavioral evaluation harness for design system coding agents.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "tsc -b --clean"
+  },
+  "dependencies": {
+    "@ds-linter/core": "*",
+    "parse5": "^7.2.1",
+    "postcss": "^8.5.3",
+    "typescript": "^5.7.3"
+  }
+}
