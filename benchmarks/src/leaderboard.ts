@@ -184,8 +184,11 @@ export function generateLeaderboardMarkdown(report: BenchmarkRunReport): string 
   lines.push('');
 
   if (showDelta && report.overall.baseline && report.overall.compiled) {
+    const delta = report.overall.scoreDelta ?? 0;
+    const verb =
+      delta > 0 ? 'improved from' : delta < 0 ? 'regressed from' : 'remained steady from';
     lines.push(
-      `> **Overall Agent-Readiness Lift:** Average compliance improved from **${report.overall.baseline.score}/100 (${report.overall.baseline.grade})** baseline to **${report.overall.compiled.score}/100 (${report.overall.compiled.grade})** with compiled \`AGENTS.md\` contracts (**${formatDeltaPoints(report.overall.scoreDelta)}**, pass rate ${formatPercent(report.overall.baseline.passRate)} -> ${formatPercent(report.overall.compiled.passRate)}).`,
+      `> **Overall Agent-Readiness Lift:** Average compliance ${verb} **${report.overall.baseline.score}/100 (${report.overall.baseline.grade})** baseline to **${report.overall.compiled.score}/100 (${report.overall.compiled.grade})** with compiled \`AGENTS.md\` contracts (**${formatDeltaPoints(report.overall.scoreDelta)}**, pass rate ${formatPercent(report.overall.baseline.passRate)} -> ${formatPercent(report.overall.compiled.passRate)}).`,
     );
     lines.push('');
   } else if (report.overall.baseline) {

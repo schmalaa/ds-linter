@@ -2,6 +2,7 @@ node_modules/
 dist/
 coverage/
 .ds-lint-cache/
+*-leaderboard.md
 *.tsbuildinfo
 .env
 .env.local

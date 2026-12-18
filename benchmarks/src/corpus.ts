@@ -342,6 +342,23 @@ const SHOELACE_CONTRACT: ComponentContract = parseComponentContract({
           required: false,
         },
         {
+          name: 'placement',
+          attribute: 'placement',
+          type: {
+            kind: 'enum',
+            raw: "'top' | 'bottom'",
+            values: ['top', 'bottom'],
+          },
+          required: false,
+          defaultValue: 'bottom',
+        },
+        {
+          name: 'hoist',
+          attribute: 'hoist',
+          type: { kind: 'boolean', raw: 'boolean' },
+          required: false,
+        },
+        {
           name: 'required',
           attribute: 'required',
           type: { kind: 'boolean', raw: 'boolean' },
