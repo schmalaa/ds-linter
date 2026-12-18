@@ -515,6 +515,13 @@ code {
   color: var(--text);
 }
 
+.card-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .card-link {
   font-size: 0.88rem;
   font-weight: 600;
@@ -523,6 +530,21 @@ code {
 
 .card-link:hover {
   text-decoration: underline;
+}
+
+.card-link-alt {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.card-link-alt:hover {
+  border-color: var(--accent);
+  color: var(--text);
 }
 
 /* Tables */
@@ -786,12 +808,42 @@ code {
   flex: 1;
 }
 
-.dl-action {
-  margin-top: 6px;
+.dl-actions {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dl-btn {
+  display: inline-flex;
+  align-items: center;
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.02);
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.dl-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.dl-btn-primary {
   color: var(--accent);
+  border-color: rgba(56, 189, 248, 0.35);
+  background: rgba(56, 189, 248, 0.08);
+}
+
+.dl-btn-primary:hover {
+  background: rgba(56, 189, 248, 0.16);
+  color: #e0f2fe;
 }
 
 .quickstart-box {
@@ -934,7 +986,8 @@ code {
   .site-header,
   .hero-actions,
   .copy-btn,
-  .dl-action,
+  .dl-actions,
+  .card-links,
   .inline-hint-badge,
   .inline-hint-popover {
     display: none !important;
