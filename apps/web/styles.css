@@ -897,6 +897,11 @@ code {
   box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
 }
 
+.price-cta {
+  width: 100%;
+  margin-top: 8px;
+}
+
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--border);
