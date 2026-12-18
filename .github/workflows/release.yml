@@ -3,7 +3,7 @@ name: Release Packages
 on:
   push:
     tags:
-      - 'v*'
+      - 'v*.*.*'
 
 permissions:
   contents: write
@@ -46,17 +46,32 @@ jobs:
           npm pack --dry-run --workspace=@ds-linter/cli
 
       - name: Publish @ds-linter/core
-        run: npm publish --workspace=@ds-linter/core --access public --provenance
+        run: |
+          if [ "${{ github.event.repository.private }}" = "false" ]; then
+            npm publish --workspace=@ds-linter/core --access public --provenance
+          else
+            npm publish --workspace=@ds-linter/core --access public
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Publish @ds-linter/eval
-        run: npm publish --workspace=@ds-linter/eval --access public --provenance
+        run: |
+          if [ "${{ github.event.repository.private }}" = "false" ]; then
+            npm publish --workspace=@ds-linter/eval --access public --provenance
+          else
+            npm publish --workspace=@ds-linter/eval --access public
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Publish @ds-linter/cli
-        run: npm publish --workspace=@ds-linter/cli --access public --provenance
+        run: |
+          if [ "${{ github.event.repository.private }}" = "false" ]; then
+            npm publish --workspace=@ds-linter/cli --access public --provenance
+          else
+            npm publish --workspace=@ds-linter/cli --access public
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 

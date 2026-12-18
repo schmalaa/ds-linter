@@ -3,6 +3,7 @@ dist/
 coverage/
 .ds-lint-cache/
 *-leaderboard.md
+.aider*
 *.tsbuildinfo
 .env
 .env.local
