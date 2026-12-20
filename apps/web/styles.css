@@ -191,8 +191,10 @@ code {
 
 /* Hero */
 .hero {
-  padding: 84px 0 64px;
-  background: radial-gradient(ellipse 75% 45% at 50% -10%, rgba(37, 99, 235, 0.08), transparent 70%);
+  padding: 84px 0 68px;
+  background: radial-gradient(ellipse 65% 55% at 20% 0%, rgba(37, 99, 235, 0.11), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 85% 10%, rgba(14, 165, 233, 0.08), transparent 70%),
+    var(--bg);
 }
 
 .hero h1 {
@@ -267,8 +269,10 @@ code {
 .diff-card {
   margin: 0;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--accent);
   border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
   overflow: hidden;
 }
 
@@ -278,13 +282,20 @@ code {
   align-items: center;
   padding: 11px 16px;
   border-bottom: 1px solid var(--border);
+  background: #f8fafc;
   font-size: 0.8rem;
-  color: var(--text-dim);
+  font-weight: 500;
+  color: var(--text-muted);
 }
 
 .diff-meta {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  padding: 2px 8px;
+  border-radius: 999px;
 }
 
 .diff-body {
@@ -308,23 +319,25 @@ code {
   display: block;
   background: var(--bad-bg);
   color: var(--bad);
-  padding: 2px 8px;
-  border-radius: 4px;
+  border-left: 3px solid var(--bad);
+  padding: 4px 10px;
+  border-radius: 0 4px 4px 0;
 }
 
 .diff-note {
   display: block;
   color: var(--text-dim);
   font-size: 0.78rem;
-  padding: 4px 8px 6px;
+  padding: 5px 10px 7px;
 }
 
 .diff-add {
   display: block;
   background: var(--good-bg);
   color: var(--good);
-  padding: 2px 8px;
-  border-radius: 4px;
+  border-left: 3px solid var(--good);
+  padding: 4px 10px;
+  border-radius: 0 4px 4px 0;
 }
 
 .diff-caption {
