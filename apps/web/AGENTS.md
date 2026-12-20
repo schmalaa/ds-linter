@@ -19,8 +19,8 @@ Users have severe AI fatigue. Every UI and copy change MUST feel human-crafted, 
    - Page background: `#fafaf9` (warm stone white)
    - Surface / cards: `#ffffff` with `1px solid #e7e5e4` hairlines (no glowing borders or drop-shadow stacks)
    - Primary ink: `#111827` · Secondary ink: `#57534e` · Muted ink: `#78716c`
-   - Primary CTA button: `#111827` solid ink with white text (hover `#27272a`)
-   - Semantic accents ONLY where data requires them: muted green `#15803d` (pass/diff add), muted red `#b91c1c` (fail/diff remove), muted amber `#b45309` (warning). No neon cyan/violet gradients.
+   - Single signature accent: editorial cobalt `#2563eb` (hover `#1d4ed8`, soft tint `#eff6ff`) for primary CTAs, featured pricing border, inline hint badge, and a whisper-soft hero wash.
+   - Semantic accents ONLY where data requires them: muted green `#15803d` (pass/diff add), muted red `#b91c1c` (fail/diff remove), muted amber `#b45309` (warning). No multi-color neon gradients.
 2. **Radical Restraint (Simplicity First):**
    - Keep the homepage to **4 focused sections** (Hero + Diff, Proof, Pricing, Downloads). Never add redundant persona grids, 5-row rule encyclopedias, or extra card walls.
    - **No ALL-CAPS section eyebrows** ("OPEN-CORE CLI & DETERMINISTIC CI GATE", "MEASURABLE RESULTS", etc.) — they are a dead giveaway of AI-generated SaaS copy.
