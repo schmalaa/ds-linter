@@ -1,20 +1,37 @@
 # AGENTS.md — `apps/web` (Promotional & Educational Site)
 
-> Zero-dependency, scannable, toggle-free editorial site (`index.html`, `styles.css`, `app.js`, `server.mjs`) with 1-click downloadable briefs (`downloads/`) and clean `@media print` PDF support.
+> Zero-dependency, calm, editorial website (`index.html`, `styles.css`, `app.js`, `server.mjs`) with 1-click PDF + Markdown downloads (`downloads/`) and repeatable PDF generation (`scripts/build-pdfs.mjs`).
 
 ## File Map
 
-- `index.html` — Single-scroll semantic HTML5 page tailored naturally for **Business Leaders**, **Designers**, and **Developers** (no tab/toggle clutter).
-- `styles.css` — Dark obsidian palette + generous typography + dedicated white-paper `@media print` PDF stylesheet.
-- `app.js` — Minimal vanilla JS (~70 lines): 1-click copy buttons, `window.print()` PDF button, and mobile menu toggle.
-- `downloads/` — Direct 1-click downloadable files: `ds-linter-executive-brief.md`, `ds-linter-design-guide.md`, `ds-linter-developer-guide.md`, `ds-lint-action.yml`.
+- `index.html` — Single-scroll semantic HTML5 page with 4 calm, high-whitespace sections: Hero + Code Diff, Proof, Pricing, and Downloads.
+- `styles.css` — Warm light editorial palette (paper `#fafaf9`, white `#ffffff`, ink `#111827`, stone `#57534e`, hairline `#e7e5e4`) + `@media print`.
+- `app.js` — Minimal vanilla JS (~70 lines): 1-click copy buttons, `window.print()`, and mobile nav toggle.
+- `downloads/` — Direct 1-click downloadable PDFs + Markdown briefs (`ds-linter-executive-brief.{pdf,md}`, `ds-linter-design-guide.{pdf,md}`, `ds-linter-developer-guide.{pdf,md}`, `ds-lint-action.yml`).
+- `scripts/build-pdfs.mjs` — Regenerates all 3 PDFs from the `.md` files via headless Chrome/Edge (`npm run web:pdfs`).
 - `server.mjs` — Zero-dep Node 22 preview server (`npm run web:dev` -> `http://localhost:4173`).
 
-## Design Principles (Do Not Regress)
+## Visual & Copy Design System (Do Not Regress)
 
-1. **No excessive tabs or toggles:** Humans scan, they don't click through multi-layer widgets. Keep core information directly visible in one clean vertical flow.
-2. **Always downloadable:** Keep `downloads/*` synced with pricing, rule IDs, CLI commands, and `@media print` styling.
-3. **Zero external dependencies:** No bundler or npm dependencies in `apps/web/`.
+Users have severe AI fatigue. Every UI and copy change MUST feel human-crafted, restrained, and effortless to scan:
+
+1. **Warm Light Editorial Palette (No Dark Cyber-SaaS):**
+   - Page background: `#fafaf9` (warm stone white)
+   - Surface / cards: `#ffffff` with `1px solid #e7e5e4` hairlines (no glowing borders or drop-shadow stacks)
+   - Primary ink: `#111827` · Secondary ink: `#57534e` · Muted ink: `#78716c`
+   - Primary CTA button: `#111827` solid ink with white text (hover `#27272a`)
+   - Semantic accents ONLY where data requires them: muted green `#15803d` (pass/diff add), muted red `#b91c1c` (fail/diff remove), muted amber `#b45309` (warning). No neon cyan/violet gradients.
+2. **Radical Restraint (Simplicity First):**
+   - Keep the homepage to **4 focused sections** (Hero + Diff, Proof, Pricing, Downloads). Never add redundant persona grids, 5-row rule encyclopedias, or extra card walls.
+   - **No ALL-CAPS section eyebrows** ("OPEN-CORE CLI & DETERMINISTIC CI GATE", "MEASURABLE RESULTS", etc.) — they are a dead giveaway of AI-generated SaaS copy.
+   - **No excessive tabs or toggles** on the marketing site; keep core info directly scannable.
+3. **Human Copy Rules:**
+   - **Zero em-dashes (`—`)** in public-facing copy. Use commas, periods, or parentheses instead.
+   - Never say AI *"breaks"* the design system — say AI **misuses** components/tokens and that misuse slips past review.
+   - Short, plain-English sentences. Explain jargon inline (e.g. the `quality bar ?` hint popover).
+4. **Always Downloadable & Synced:**
+   - Whenever you edit a `.md` file in `downloads/`, run `npm run web:pdfs` to keep the `.pdf` versions in sync.
+5. **Zero External Dependencies:** No bundler or npm dependencies in `apps/web/`.
 
 ## Fast Verification
 

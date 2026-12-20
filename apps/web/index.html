@@ -3,49 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ds-linter | Keep AI Coding Agents Faithful to Your Design System</title>
+    <title>ds-linter | Keep AI coding tools faithful to your design system</title>
     <meta
       name="description"
-      content="Automatically verify that AI coding assistants follow your real components, design tokens, and docs before code merges. Built for leaders, designers, and developers."
+      content="ds-linter checks AI-generated UI against your real components and design tokens, and keeps AGENTS.md in sync with code. Deterministic code parsing, no AI judge."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body id="top">
-    <!-- Navigation -->
     <header class="site-header">
       <div class="container header-inner">
-        <a href="#top" class="brand" aria-label="ds-linter home">
-          <span class="brand-mark" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M4 7.5L12 3L20 7.5V16.5L12 21L4 16.5V7.5Z"
-                stroke="#38bdf8"
-                stroke-width="2"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M8.5 12.2L10.9 14.6L15.8 9.6"
-                stroke="#10b981"
-                stroke-width="2.2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </span>
-          <span>ds-linter</span>
-        </a>
+        <a href="#top" class="brand">ds-linter</a>
 
         <nav class="nav-links" aria-label="Primary navigation">
-          <a href="#how-it-works">How it works</a>
-          <a href="#checks">Checks</a>
-          <a href="#downloads">Downloads</a>
+          <a href="#proof">Results</a>
           <a href="#pricing">Pricing</a>
+          <a href="#downloads">Guides</a>
           <a href="https://github.com/schmalaa/ds-linter" target="_blank" rel="noopener noreferrer">
             GitHub
           </a>
@@ -58,7 +37,7 @@
             target="_blank"
             rel="noopener noreferrer"
           >
-            Get Started →
+            Get Started
           </a>
           <button
             type="button"
@@ -74,661 +53,210 @@
       </div>
 
       <nav class="mobile-nav" id="mobile-nav" hidden aria-label="Mobile navigation">
-        <a href="#how-it-works">How it works</a>
-        <a href="#checks">Checks</a>
-        <a href="#downloads">Downloads</a>
+        <a href="#proof">Results</a>
         <a href="#pricing">Pricing</a>
+        <a href="#downloads">Guides</a>
+        <a href="https://github.com/schmalaa/ds-linter" target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>
         <a
           href="https://dashboard-schmalaas-projects.vercel.app/"
           target="_blank"
           rel="noopener noreferrer"
         >
-          Open Dashboard →
-        </a>
-        <a href="https://github.com/schmalaa/ds-linter" target="_blank" rel="noopener noreferrer">
-          GitHub
+          Get Started →
         </a>
       </nav>
     </header>
 
     <main>
-      <!-- 1. Hero -->
+      <!-- 1. Hero + One Quiet Example -->
       <section class="hero">
-        <div class="container">
-          <div class="hero-copy">
-            <p class="eyebrow">Open-Core CLI &amp; Deterministic CI Gate</p>
-            <h1>Catch AI design-system misuse before it slips past review.</h1>
-            <p class="hero-lead">
-              <strong>ds-linter</strong> checks whether Claude, Gemini, and Copilot actually follow
-              your real components, tokens, and docs. It flags off-brand styles, invented props, and
-              stale instructions before code merges.
-            </p>
+        <div class="container narrow">
+          <h1>Keep AI coding tools faithful to your design system.</h1>
+          <p class="lead">
+            <strong>ds-linter</strong> checks AI-generated UI against your real components and
+            design tokens, and keeps your <code>AGENTS.md</code> in sync with code. No AI judge,
+            just deterministic code parsing.
+          </p>
 
-            <div class="hero-actions">
-              <a
-                class="btn btn-primary"
-                href="https://dashboard-schmalaas-projects.vercel.app/"
-                target="_blank"
-                rel="noopener noreferrer"
+          <div class="hero-actions">
+            <a
+              class="btn btn-primary"
+              href="https://dashboard-schmalaas-projects.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Get Started Free →
+            </a>
+            <div class="cmd-pill" role="group" aria-label="Try the CLI">
+              <code><span class="prompt">$</span> npx @ds-linter/cli check</code>
+              <button
+                type="button"
+                class="copy-btn"
+                data-copy="npx @ds-linter/cli check"
+                aria-label="Copy npx command"
               >
-                Get Started Free →
-              </a>
-              <div class="cmd-pill" role="group" aria-label="Quickstart CLI command">
-                <code><span class="prompt">$</span> npx @ds-linter/cli check</code>
-                <button
-                  type="button"
-                  class="copy-btn"
-                  data-copy="npx @ds-linter/cli check"
-                  aria-label="Copy npx command"
-                >
-                  Copy
-                </button>
-              </div>
-              <a
-                class="btn btn-ghost"
-                href="./downloads/ds-linter-executive-brief.pdf"
-                download="ds-linter-executive-brief.pdf"
-              >
-                Executive Brief (PDF) ↓
-              </a>
+                Copy
+              </button>
             </div>
           </div>
 
-          <!-- Always-visible Before -> After Visual Comparison (Zero Toggles) -->
-          <div class="comparison-grid" aria-label="Before and after ds-linter comparison">
-            <article class="compare-card compare-before">
-              <div class="compare-head">
-                <span class="status-pill status-fail">Before · Drifted Docs</span>
-                <span class="score-pill score-fail">58 / 100 (F)</span>
-              </div>
-              <ul class="compare-list">
-                <li>
-                  <span class="swatch" style="background: #ff0000" aria-hidden="true"></span>
-                  <div>
-                    <strong>Raw hex &amp; pixels bypass tokens</strong>
-                    <p>AI writes <code>#ff0000</code> and <code>24px</code>, which breaks dark mode and your spacing scale.</p>
-                  </div>
-                </li>
-                <li>
-                  <span class="dot dot-fail" aria-hidden="true"></span>
-                  <div>
-                    <strong>Hallucinated props slip into PRs</strong>
-                    <p>AI invents <code>size="lg"</code> instead of your component's real <code>scale="l"</code>.</p>
-                  </div>
-                </li>
-                <li>
-                  <span class="dot dot-warn" aria-hidden="true"></span>
-                  <div>
-                    <strong><code>AGENTS.md</code> silently goes stale</strong>
-                    <p>Renamed props and missing components cause costly design &amp; QA rework.</p>
-                  </div>
-                </li>
-              </ul>
-            </article>
-
-            <article class="compare-card compare-after">
-              <div class="compare-head">
-                <span class="status-pill status-pass">After · ds-linter Guardrails</span>
-                <span class="score-pill score-pass">100 / 100 (A)</span>
-              </div>
-              <ul class="compare-list">
-                <li>
-                  <span class="swatch" style="background: #dc2626" aria-hidden="true"></span>
-                  <div>
-                    <strong>100% semantic design tokens</strong>
-                    <p>Enforces <code>var(--color-danger)</code> and <code>var(--space-lg)</code> on every PR.</p>
-                  </div>
-                </li>
-                <li>
-                  <span class="dot dot-pass" aria-hidden="true"></span>
-                  <div>
-                    <strong>Exact component API adherence</strong>
-                    <p>Verifies props, enum values, slots, and events deterministically with AST + <code>tsc</code>.</p>
-                  </div>
-                </li>
-                <li>
-                  <span class="dot dot-pass" aria-hidden="true"></span>
-                  <div>
-                    <strong>One-command doc sync</strong>
-                    <p><code>ds-lint compile</code> updates API tables while keeping human guidelines intact.</p>
-                  </div>
-                </li>
-              </ul>
-            </article>
-          </div>
+          <figure class="diff-card" aria-label="Example AI misuse caught by ds-linter">
+            <div class="diff-head">
+              <span>Example caught on a pull request</span>
+              <span class="diff-meta">React &amp; Web Components</span>
+            </div>
+            <pre class="diff-body"><code><span class="diff-del">- &lt;Button size="lg" variant="ghost" style={{ color: '#dc2626', gap: '20px' }}&gt;</span>
+<span class="diff-note">  × Prop "size" does not exist (use "scale"). "ghost" is not a valid variant. Use design tokens instead of raw color/px.</span>
+<span class="diff-add">+ &lt;Button scale="l" variant="danger" className="gap-md"&gt;</span></code></pre>
+            <figcaption class="diff-caption">
+              Runs inside your own CI runner (your code never leaves your repo) and flags made-up
+              props, invalid values, missing required props, fake slots, hardcoded styles, and stale
+              AI docs.
+            </figcaption>
+          </figure>
         </div>
       </section>
 
-      <!-- 2. Who It's For (All 3 Audiences Scannable Side by Side) -->
-      <section class="section" id="audiences">
-        <div class="container">
-          <div class="section-head">
-            <p class="eyebrow">Built for the Whole Team</p>
-            <h2>Clear value for leaders, designers, and developers.</h2>
-          </div>
-
-          <div class="three-col">
-            <article class="card">
-              <p class="card-kicker kicker-leader">For Business Leaders</p>
-              <h3>Protect your design system ROI.</h3>
-              <ul class="bullet-list">
-                <li>Stop AI-generated UI from eroding brand consistency and accessibility.</li>
-                <li>Cut wasted design-review and QA rework cycles before merge.</li>
-                <li>Code stays inside your own CI runner, so nothing leaves your VPC.</li>
-                <li>Flat <strong>$99/mo per repo</strong>. No per-seat pricing.</li>
-              </ul>
-              <div class="card-links">
-                <a
-                  class="card-link"
-                  href="./downloads/ds-linter-executive-brief.pdf"
-                  download="ds-linter-executive-brief.pdf"
-                >
-                  Executive Brief (PDF) ↓
-                </a>
-                <a
-                  class="card-link-alt"
-                  href="./downloads/ds-linter-executive-brief.md"
-                  download="ds-linter-executive-brief.md"
-                >
-                  .md
-                </a>
-              </div>
-            </article>
-
-            <article class="card">
-              <p class="card-kicker kicker-designer">For Designers</p>
-              <h3>Enforce token &amp; component fidelity.</h3>
-              <ul class="bullet-list">
-                <li>Block hardcoded colors and arbitrary pixel spacing automatically.</li>
-                <li>Prevent invented variants and broken component anatomy.</li>
-                <li>Keep <code>DESIGN.md</code> and <code>AGENTS.md</code> synced without manual upkeep.</li>
-                <li>Track adoption with a clear <code>0-100</code> readiness badge.</li>
-              </ul>
-              <div class="card-links">
-                <a
-                  class="card-link"
-                  href="./downloads/ds-linter-design-guide.pdf"
-                  download="ds-linter-design-guide.pdf"
-                >
-                  Design Guide (PDF) ↓
-                </a>
-                <a
-                  class="card-link-alt"
-                  href="./downloads/ds-linter-design-guide.md"
-                  download="ds-linter-design-guide.md"
-                >
-                  .md
-                </a>
-              </div>
-            </article>
-
-            <article class="card">
-              <p class="card-kicker kicker-dev">For Developers</p>
-              <h3>Deterministic checks, zero flakiness.</h3>
-              <ul class="bullet-list">
-                <li>Zero-config 60-second CLI: <code>init</code>, <code>check</code>, <code>compile</code>, <code>eval</code>.</li>
-                <li>100% deterministic TypeScript AST, <code>parse5</code>, and PostCSS grading.</li>
-                <li><code>--format json</code> lets local agents self-heal stale docs.</li>
-                <li>PR-scoped GitHub Action with SHA-256 caching keeps CI fast.</li>
-              </ul>
-              <div class="card-links">
-                <a
-                  class="card-link"
-                  href="./downloads/ds-linter-developer-guide.pdf"
-                  download="ds-linter-developer-guide.pdf"
-                >
-                  Developer Guide (PDF) ↓
-                </a>
-                <a
-                  class="card-link-alt"
-                  href="./downloads/ds-linter-developer-guide.md"
-                  download="ds-linter-developer-guide.md"
-                >
-                  .md
-                </a>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. How It Works (Always-Visible 3-Step Flow) -->
-      <section class="section section-alt" id="how-it-works">
-        <div class="container">
-          <div class="section-head">
-            <p class="eyebrow">How It Works</p>
-            <h2>Three steps from source code to verified PRs.</h2>
-            <p class="section-sub">
-              Unlike standalone Markdown syntax linters or local-only MCP servers, ds-linter checks
-              both <strong>Code-to-Context Drift</strong> and real <strong>AI Behavioral Compliance</strong>.
-            </p>
-          </div>
-
-          <div class="three-col steps-grid">
-            <article class="step-card">
-              <span class="step-num">01</span>
-              <h3>Read source truth</h3>
-              <p>
-                Ingests React/TypeScript components, Web Components
-                (<code>custom-elements.json</code>), and W3C DTCG / CSS design tokens into one
-                canonical <code>ComponentContract</code>.
-              </p>
-            </article>
-
-            <article class="step-card">
-              <span class="step-num">02</span>
-              <h3>Grade deterministically</h3>
-              <p>
-                Compares <code>AGENTS.md</code> / <code>DESIGN.md</code> and AI-generated UI
-                against your contract using <code>tsc</code>, AST, and PostCSS. No AI judge, no
-                guesswork.
-              </p>
-            </article>
-
-            <article class="step-card">
-              <span class="step-num">03</span>
-              <h3>Gate PRs &amp; auto-sync</h3>
-              <p>
-                Tests only the components changed in a PR, posts a clear <code>0-100</code> report
-                with exact fixes, and updates managed doc blocks with <code>ds-lint compile</code>.
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4. What It Catches (Scannable 5-Row Table, Zero Clicks) -->
-      <section class="section" id="checks">
-        <div class="container">
-          <div class="section-head">
-            <p class="eyebrow">Deterministic Rules</p>
-            <h2>Five checks that eliminate AI design-system drift.</h2>
-            <p class="section-sub">
-              Every diagnostic maps to a concrete rule with an actionable fix. Four more static
-              checks cover stale docs, blind spots, broken code examples, and token bloat.
-            </p>
-          </div>
+      <!-- 2. Proof -->
+      <section class="section" id="proof">
+        <div class="container narrow">
+          <h2>What happened when we tested it.</h2>
+          <p class="section-lead">
+            We asked two AI models (<code>gemini-3.8-flash</code> and <code>qwen3:14b</code>) to
+            build five common UI screens using four popular open-source design systems. With normal
+            docs, the AI met our
+            <span class="inline-hint" tabindex="0" aria-describedby="quality-bar-hint">
+              quality bar<span class="inline-hint-badge" aria-hidden="true">?</span>
+              <span class="inline-hint-popover" id="quality-bar-hint" role="tooltip">
+                <span class="inline-hint-title">How we grade each screen (0-100)</span>
+                <span class="inline-hint-sub">
+                  Graded automatically by parsing the code (no AI judge). Passes at 90+.
+                </span>
+                <span class="inline-hint-list">
+                  <span class="inline-hint-item">
+                    <span class="inline-hint-head">
+                      <strong>Did it use real component APIs?</strong>
+                      <span class="inline-hint-weight">60%</span>
+                    </span>
+                    <span class="inline-hint-desc">
+                      Loses points for made-up props (like <code>icon=</code> on Mantine v7),
+                      invalid values (like <code>variant="huge"</code>), missing required props, or
+                      fake slots and events.
+                    </span>
+                  </span>
+                  <span class="inline-hint-item">
+                    <span class="inline-hint-head">
+                      <strong>Does it compile?</strong>
+                      <span class="inline-hint-weight">20%</span>
+                    </span>
+                    <span class="inline-hint-desc">
+                      Must pass TypeScript and syntax checks with zero errors.
+                    </span>
+                  </span>
+                  <span class="inline-hint-item">
+                    <span class="inline-hint-head">
+                      <strong>Did it use design tokens?</strong>
+                      <span class="inline-hint-weight">20%</span>
+                    </span>
+                    <span class="inline-hint-desc">
+                      Loses points for hardcoded hex colors or raw pixel spacing instead of design
+                      system tokens.
+                    </span>
+                  </span>
+                </span>
+              </span>
+            </span>
+            on only <strong>68% of screens</strong> (65% on Gemini). When we gave the same models
+            clean docs generated by <code>ds-lint compile</code>, passing screens jumped to
+            <strong>78% overall</strong> and <strong>85% on Gemini</strong>.
+          </p>
 
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Rule</th>
-                  <th>Flagged AI Output</th>
-                  <th>Approved Design System</th>
-                  <th>Why It Matters</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    <strong>Hallucinated Prop</strong>
-                    <span class="rule-id">behavioral/hallucinated-prop</span>
-                  </td>
-                  <td><code class="code-bad">&lt;sp-button size="lg"&gt;</code></td>
-                  <td><code class="code-good">&lt;sp-button scale="l"&gt;</code></td>
-                  <td>Stops silent broken states and non-existent props from shipping.</td>
-                </tr>
-                <tr>
-                  <td>
-                    <strong>Invalid Enum Value</strong>
-                    <span class="rule-id">behavioral/invalid-enum-value</span>
-                  </td>
-                  <td><code class="code-bad">&lt;Button variant="ghost" /&gt;</code></td>
-                  <td><code class="code-good">&lt;Button variant="primary" /&gt;</code></td>
-                  <td>Keeps buttons, sizes, and tones within approved design variants.</td>
-                </tr>
-                <tr>
-                  <td>
-                    <strong>Missing Required Prop</strong>
-                    <span class="rule-id">behavioral/missing-required-prop</span>
-                  </td>
-                  <td><code class="code-bad">&lt;Dialog open /&gt;</code></td>
-                  <td><code class="code-good">&lt;Dialog open onClose={fn} /&gt;</code></td>
-                  <td>Catches missing accessibility labels and required handlers before runtime.</td>
-                </tr>
-                <tr>
-                  <td>
-                    <strong>Invalid Slot or Event</strong>
-                    <span class="rule-id">behavioral/invalid-slot-or-event</span>
-                  </td>
-                  <td><code class="code-bad">slot="startIcon"</code></td>
-                  <td><code class="code-good">slot="prefix"</code></td>
-                  <td>Prevents broken Web Component composition and dead event listeners.</td>
-                </tr>
-                <tr>
-                  <td>
-                    <strong>Raw Style Bypass</strong>
-                    <span class="rule-id">behavioral/raw-style-bypass</span>
-                  </td>
-                  <td><code class="code-bad">color: #ff0000; padding: 24px</code></td>
-                  <td><code class="code-good">var(--color-danger); var(--space-lg)</code></td>
-                  <td>Protects brand colors, dark mode, and spacing scale fidelity.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- 5. Proof & Transparent Scoring -->
-      <section class="section section-alt" id="proof">
-        <div class="container">
-          <div class="section-head">
-            <p class="eyebrow">Measurable Results &amp; Transparent Scoring</p>
-            <h2>One 0-100 score every team can trust.</h2>
-            <p class="section-sub">
-              We asked two AI models (<code>gemini-3.8-flash</code> and <code>qwen3:14b</code>) to
-              build five common UI screens using four popular open-source design systems. With normal
-              docs, the AI met our
-              <span class="inline-hint" tabindex="0" aria-describedby="quality-bar-hint">
-                quality bar<span class="inline-hint-badge" aria-hidden="true">?</span>
-                <span class="inline-hint-popover" id="quality-bar-hint" role="tooltip">
-                  <span class="inline-hint-title">How we grade each screen (0-100)</span>
-                  <span class="inline-hint-sub">
-                    Graded automatically by parsing the code (no AI judge). Passes at 90+.
-                  </span>
-                  <span class="inline-hint-list">
-                    <span class="inline-hint-item">
-                      <span class="inline-hint-head">
-                        <strong>Did it use real component APIs?</strong>
-                        <span class="inline-hint-weight">60%</span>
-                      </span>
-                      <span class="inline-hint-desc">
-                        Loses points for made-up props (like <code>icon=</code> on Mantine v7),
-                        invalid values (like <code>variant="huge"</code>), missing required props,
-                        or fake slots and events.
-                      </span>
-                    </span>
-                    <span class="inline-hint-item">
-                      <span class="inline-hint-head">
-                        <strong>Does it compile?</strong>
-                        <span class="inline-hint-weight">20%</span>
-                      </span>
-                      <span class="inline-hint-desc">
-                        Must pass TypeScript and syntax checks with zero errors.
-                      </span>
-                    </span>
-                    <span class="inline-hint-item">
-                      <span class="inline-hint-head">
-                        <strong>Did it use design tokens?</strong>
-                        <span class="inline-hint-weight">20%</span>
-                      </span>
-                      <span class="inline-hint-desc">
-                        Loses points for hardcoded hex colors or raw pixel spacing instead of design
-                        system tokens.
-                      </span>
-                    </span>
-                  </span>
-                </span>
-              </span>
-              on only <strong>68% of screens</strong> (65% on Gemini). When we gave the same models
-              clean docs generated by <code>ds-lint compile</code>, passing screens jumped to
-              <strong>78% overall</strong> and <strong>85% on Gemini</strong>.
-            </p>
-          </div>
-
-          <!-- Two Clean Formula Cards -->
-          <div class="two-col formula-grid">
-            <article class="card">
-              <p class="card-kicker">Static Docs · ds-lint check</p>
-              <h3>Context Health Score (0-100)</h3>
-              <div class="weight-bars">
-                <div class="weight-row">
-                  <span>Accuracy (zero hallucination traps)</span>
-                  <strong>50%</strong>
-                </div>
-                <div class="weight-row">
-                  <span>Coverage (public components &amp; required props)</span>
-                  <strong>35%</strong>
-                </div>
-                <div class="weight-row">
-                  <span>Conciseness (within 4,000-token budget)</span>
-                  <strong>15%</strong>
-                </div>
-              </div>
-            </article>
-
-            <article class="card">
-              <p class="card-kicker">PR Evals · ds-lint eval</p>
-              <h3>Behavioral Compliance Score (0-100)</h3>
-              <div class="weight-bars">
-                <div class="weight-row">
-                  <span>Did it use real component APIs? (props, values, slots, events)</span>
-                  <strong>60%</strong>
-                </div>
-                <div class="weight-row">
-                  <span>Does it compile cleanly? (<code>tsc</code> &amp; syntax check)</span>
-                  <strong>20%</strong>
-                </div>
-                <div class="weight-row">
-                  <span>Did it use design tokens instead of hardcoded styles?</span>
-                  <strong>20%</strong>
-                </div>
-              </div>
-            </article>
-          </div>
-
-          <!-- Clean Leaderboard Table -->
-          <div class="table-wrap" style="margin-top: 28px">
-            <table class="data-table">
-              <thead>
-                <tr>
                   <th>Design System</th>
-                  <th>Framework</th>
-                  <th>Baseline</th>
-                  <th>Compiled Context</th>
-                  <th>Pass Rate</th>
-                  <th>Top Trap Caught</th>
+                  <th>Before</th>
+                  <th>After <code>ds-lint</code></th>
+                  <th>Passing Screens</th>
+                  <th>Top Mistake Caught</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td><strong>Primer React</strong></td>
-                  <td>React</td>
-                  <td><span class="score-pill score-warn">85 (B)</span></td>
-                  <td><span class="score-pill score-pass">93 (A)</span></td>
-                  <td class="delta-pass">50% → 80% (+8 pts)</td>
-                  <td><code>hallucinated-prop</code> (<code>leadingVisual</code>, 23x)</td>
+                  <td>85</td>
+                  <td class="num-good">93</td>
+                  <td class="num-good">50% → 80%</td>
+                  <td>Invalid <code>leadingVisual</code> prop (23x)</td>
                 </tr>
                 <tr>
                   <td><strong>Mantine</strong></td>
-                  <td>React</td>
-                  <td><span class="score-pill score-pass">91 (A)</span></td>
-                  <td><span class="score-pill score-pass">92 (A)</span></td>
-                  <td class="delta-pass">60% → 70% (+1 pt)</td>
-                  <td><code>hallucinated-prop</code> (<code>icon</code>, 66x)</td>
+                  <td>91</td>
+                  <td class="num-good">92</td>
+                  <td class="num-good">60% → 70%</td>
+                  <td>Deprecated v6 <code>icon</code> prop (66x)</td>
                 </tr>
                 <tr>
-                  <td><strong>Spectrum Web Components</strong></td>
-                  <td>Web Components</td>
-                  <td><span class="score-pill score-warn">86 (B)</span></td>
-                  <td><span class="score-pill score-warn">89 (B)</span></td>
-                  <td class="delta-pass">60% → 60% (+3 pts)</td>
-                  <td><code>raw-style-bypass</code> (<code>gap</code>, 24x)</td>
+                  <td><strong>Spectrum WC</strong></td>
+                  <td>86</td>
+                  <td>89</td>
+                  <td>60% → 60%</td>
+                  <td>Hardcoded CSS <code>gap</code> px (24x)</td>
                 </tr>
                 <tr>
-                  <td><strong>Shoelace / Web Awesome</strong></td>
-                  <td>Web Components</td>
-                  <td><span class="score-pill score-pass">97 (A)</span></td>
-                  <td><span class="score-pill score-pass">96 (A)</span></td>
-                  <td>100% → 100% (-1 pt)</td>
-                  <td><code>hallucinated-prop</code> (<code>type</code>, 17x)</td>
+                  <td><strong>Shoelace</strong></td>
+                  <td>97</td>
+                  <td>96</td>
+                  <td>100% → 100%</td>
+                  <td>Invalid <code>type</code> prop (17x)</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <p class="table-footnote">
-            Tested on five real UI patterns (data table, validated form, delete modal, filter
-            toolbar, settings panel) before and after running <code>ds-lint compile</code>. A screen
-            passes if it compiles cleanly and scores 90/100+ with real props, valid values, and
-            design tokens instead of hardcoded CSS. Run it yourself with
-            <code>npm run benchmark:live</code>, or
-            <a
-              href="https://github.com/schmalaa/ds-linter/issues/new?title=Leaderboard+Submission%3A+%5BDesign+System+Name%5D"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              submit your open-source design system for a free badge →
-            </a>
+          <p class="footnote">
+            Tested across five screens (data table, form, delete modal, filter toolbar, settings
+            panel). A screen passes if it compiles cleanly and scores 90/100+ using real props,
+            valid values, and design tokens. Reproduce locally with
+            <code>npm run benchmark:live</code>.
           </p>
         </div>
       </section>
 
-      <!-- 6. Downloadable Briefs & Starter Kit -->
-      <section class="section" id="downloads">
-        <div class="container">
-          <div class="section-head">
-            <p class="eyebrow">Download &amp; Share</p>
-            <h2>Take what you need in one click.</h2>
-            <p class="section-sub">
-              Share a concise brief with leadership, hand the token guide to design, or drop the
-              GitHub Action directly into your repo.
-            </p>
-          </div>
+      <!-- 3. Pricing -->
+      <section class="section" id="pricing">
+        <div class="container narrow">
+          <h2>Priced per repository, never per seat.</h2>
+          <p class="section-lead">
+            Design system teams are small (2 to 8 people) supporting hundreds of engineers. Start
+            free locally, and upgrade only when you want automated PR checks and history.
+          </p>
 
-          <div class="download-grid">
-            <article class="download-card">
-              <span class="dl-tag">Business · PDF &amp; Markdown</span>
-              <strong>Executive Brief</strong>
-              <p>ROI case, benchmark lift, VPC security model, and per-repo pricing.</p>
-              <div class="dl-actions">
-                <a
-                  class="dl-btn dl-btn-primary"
-                  href="./downloads/ds-linter-executive-brief.pdf"
-                  download="ds-linter-executive-brief.pdf"
-                >
-                  Download PDF ↓
-                </a>
-                <a
-                  class="dl-btn"
-                  href="./downloads/ds-linter-executive-brief.md"
-                  download="ds-linter-executive-brief.md"
-                >
-                  .md ↓
-                </a>
-              </div>
-            </article>
-
-            <article class="download-card">
-              <span class="dl-tag">Design · PDF &amp; Markdown</span>
-              <strong>Design &amp; Token Fidelity Guide</strong>
-              <p>How tokens, variants, slots, and <code>DESIGN.md</code> stay protected.</p>
-              <div class="dl-actions">
-                <a
-                  class="dl-btn dl-btn-primary"
-                  href="./downloads/ds-linter-design-guide.pdf"
-                  download="ds-linter-design-guide.pdf"
-                >
-                  Download PDF ↓
-                </a>
-                <a
-                  class="dl-btn"
-                  href="./downloads/ds-linter-design-guide.md"
-                  download="ds-linter-design-guide.md"
-                >
-                  .md ↓
-                </a>
-              </div>
-            </article>
-
-            <article class="download-card">
-              <span class="dl-tag">Engineering · PDF &amp; Markdown</span>
-              <strong>Developer Quickstart &amp; SDK</strong>
-              <p>All CLI commands, 5+4 rule IDs, ingestors, and TypeScript SDK example.</p>
-              <div class="dl-actions">
-                <a
-                  class="dl-btn dl-btn-primary"
-                  href="./downloads/ds-linter-developer-guide.pdf"
-                  download="ds-linter-developer-guide.pdf"
-                >
-                  Download PDF ↓
-                </a>
-                <a
-                  class="dl-btn"
-                  href="./downloads/ds-linter-developer-guide.md"
-                  download="ds-linter-developer-guide.md"
-                >
-                  .md ↓
-                </a>
-              </div>
-            </article>
-
-            <article class="download-card">
-              <span class="dl-tag">CI / CD · YAML</span>
-              <strong>Drop-In GitHub Action</strong>
-              <p>Ready for <code>.github/workflows/ds-lint.yml</code> with BYOK caching.</p>
-              <div class="dl-actions">
-                <a
-                  class="dl-btn dl-btn-primary"
-                  href="./downloads/ds-lint-action.yml"
-                  download="ds-lint.yml"
-                >
-                  Download .yml ↓
-                </a>
-              </div>
-            </article>
-          </div>
-
-          <!-- Compact Developer Quickstart Snippet -->
-          <div class="quickstart-box">
-            <div class="quickstart-head">
-              <span>60-Second Terminal Quickstart</span>
-              <button
-                type="button"
-                class="copy-btn"
-                data-copy="npx @ds-linter/cli init&#10;npx @ds-linter/cli check&#10;npx @ds-linter/cli compile&#10;npx @ds-linter/cli badge --out agent-readiness-badge.svg"
-              >
-                Copy Commands
-              </button>
-            </div>
-            <pre><code>npx @ds-linter/cli init                                    # Auto-detect components, tokens &amp; docs
-npx @ds-linter/cli check                                   # Score Context Health (0-100) &amp; flag drift
-npx @ds-linter/cli compile                                 # Sync managed API tables in AGENTS.md
-npx @ds-linter/cli badge --out agent-readiness-badge.svg   # Generate README Agent-Ready badge</code></pre>
-          </div>
-        </div>
-      </section>
-
-      <!-- 7. Pricing -->
-      <section class="section section-alt" id="pricing">
-        <div class="container">
-          <div class="section-head">
-            <p class="eyebrow">Simple Pricing</p>
-            <h2>Priced per repository, never per seat.</h2>
-            <p class="section-sub">
-              Design system teams are small (2 to 8 people) supporting hundreds of engineers. Pricing
-              scales with the component libraries you protect.
-            </p>
-          </div>
-
-          <div class="three-col">
-            <article class="card price-card">
-              <p class="card-kicker">Open-Core CLI</p>
+          <div class="pricing-grid">
+            <article class="price-card">
               <h3>Open Source</h3>
               <p class="price"><strong>$0</strong> <span>forever</span></p>
-              <ul class="bullet-list">
+              <ul class="plain-list">
                 <li>Local CLI (<code>init</code>, <code>check</code>, <code>compile</code>, <code>badge</code>)</li>
-                <li>Unlimited public open-source repos</li>
-                <li>React TS, Web Components &amp; DTCG/CSS tokens</li>
-                <li><code>--format json</code> for agent self-healing</li>
+                <li>React TS, Web Components &amp; design tokens</li>
+                <li>JSON output for coding agents to self-heal docs</li>
               </ul>
-              <a class="btn btn-ghost price-cta" href="#downloads">Start with Free CLI →</a>
+              <a class="btn btn-ghost btn-block" href="#downloads">Start with Free CLI</a>
             </article>
 
-            <article class="card price-card price-featured">
-              <p class="card-kicker kicker-dev">Most Popular · CI Gate</p>
+            <article class="price-card price-card-featured">
               <h3>Team</h3>
               <p class="price"><strong>$99</strong> <span>/ mo per repo</span></p>
-              <ul class="bullet-list">
-                <li>PR-scoped behavioral evals across Claude, Gemini &amp; GPT</li>
-                <li>Sticky PR comment reports + suggested <code>AGENTS.md</code> patches</li>
-                <li>SHA-256 hash caching to keep CI fast and affordable</li>
-                <li>Historical Agent-Readiness trendline dashboard</li>
+              <ul class="plain-list">
+                <li>GitHub Action PR checks with sticky comments</li>
+                <li>Multi-model evals (Claude, Gemini, GPT)</li>
+                <li>Score history dashboard &amp; live README badges</li>
               </ul>
               <a
-                class="btn btn-primary price-cta"
+                class="btn btn-primary btn-block"
                 href="https://dashboard-schmalaas-projects.vercel.app/#pricing"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -737,37 +265,132 @@ npx @ds-linter/cli badge --out agent-readiness-badge.svg   # Generate README Age
               </a>
             </article>
 
-            <article class="card price-card">
-              <p class="card-kicker kicker-leader">VPC &amp; Custom Models</p>
+            <article class="price-card">
               <h3>Enterprise</h3>
               <p class="price"><strong>$499+</strong> <span>/ mo</span></p>
-              <ul class="bullet-list">
-                <li>Self-hosted runners. Private code never leaves your VPC.</li>
-                <li>Internal model endpoints (Bedrock, Vertex, Azure OpenAI)</li>
-                <li>Private NPM registry &amp; monorepo ingestion</li>
-                <li>Dedicated onboarding &amp; custom rule packs</li>
+              <ul class="plain-list">
+                <li>Self-hosted runners (code stays in your VPC)</li>
+                <li>Custom endpoints (Bedrock, Vertex, Azure)</li>
+                <li>Private registries &amp; dedicated onboarding</li>
               </ul>
               <a
-                class="btn btn-ghost price-cta"
+                class="btn btn-ghost btn-block"
                 href="https://dashboard-schmalaas-projects.vercel.app/#pricing"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Get Enterprise →
+                Get Enterprise
               </a>
             </article>
           </div>
         </div>
       </section>
+
+      <!-- 4. Share / Downloads -->
+      <section class="section" id="downloads">
+        <div class="container narrow">
+          <h2>Share with your team.</h2>
+          <p class="section-lead">
+            Short, readable guides you can hand to leadership, design, or engineering in one click.
+          </p>
+
+          <ul class="resource-list">
+            <li class="resource-row">
+              <div>
+                <strong>Executive Brief</strong>
+                <p>The problem, benchmark results, VPC security, and pricing on two clean pages.</p>
+              </div>
+              <div class="resource-links">
+                <a
+                  class="btn btn-ghost btn-sm"
+                  href="./downloads/ds-linter-executive-brief.pdf"
+                  download="ds-linter-executive-brief.pdf"
+                >
+                  PDF ↓
+                </a>
+                <a
+                  class="text-link"
+                  href="./downloads/ds-linter-executive-brief.md"
+                  download="ds-linter-executive-brief.md"
+                >
+                  .md
+                </a>
+              </div>
+            </li>
+
+            <li class="resource-row">
+              <div>
+                <strong>Design &amp; Token Fidelity Guide</strong>
+                <p>How tokens, variants, slots, and <code>DESIGN.md</code> stay protected.</p>
+              </div>
+              <div class="resource-links">
+                <a
+                  class="btn btn-ghost btn-sm"
+                  href="./downloads/ds-linter-design-guide.pdf"
+                  download="ds-linter-design-guide.pdf"
+                >
+                  PDF ↓
+                </a>
+                <a
+                  class="text-link"
+                  href="./downloads/ds-linter-design-guide.md"
+                  download="ds-linter-design-guide.md"
+                >
+                  .md
+                </a>
+              </div>
+            </li>
+
+            <li class="resource-row">
+              <div>
+                <strong>Developer Quickstart &amp; SDK</strong>
+                <p>CLI commands, deterministic rules, ingestors, and TypeScript SDK snippet.</p>
+              </div>
+              <div class="resource-links">
+                <a
+                  class="btn btn-ghost btn-sm"
+                  href="./downloads/ds-linter-developer-guide.pdf"
+                  download="ds-linter-developer-guide.pdf"
+                >
+                  PDF ↓
+                </a>
+                <a
+                  class="text-link"
+                  href="./downloads/ds-linter-developer-guide.md"
+                  download="ds-linter-developer-guide.md"
+                >
+                  .md
+                </a>
+              </div>
+            </li>
+
+            <li class="resource-row">
+              <div>
+                <strong>Drop-In GitHub Action</strong>
+                <p>Ready for <code>.github/workflows/ds-lint.yml</code> with BYOK caching.</p>
+              </div>
+              <div class="resource-links">
+                <a
+                  class="btn btn-ghost btn-sm"
+                  href="./downloads/ds-lint-action.yml"
+                  download="ds-lint.yml"
+                >
+                  YAML ↓
+                </a>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
     </main>
 
-    <!-- Footer -->
     <footer class="site-footer">
-      <div class="container footer-inner">
-        <div>
-          <strong>ds-linter</strong> · Deterministic Agent-Readiness for Design Systems
-        </div>
+      <div class="container narrow footer-inner">
+        <span>ds-linter</span>
         <div class="footer-links">
+          <a href="https://dashboard-schmalaas-projects.vercel.app/" target="_blank" rel="noopener noreferrer">
+            Dashboard
+          </a>
           <a href="https://github.com/schmalaa/ds-linter" target="_blank" rel="noopener noreferrer">
             GitHub
           </a>
@@ -776,16 +399,8 @@ npx @ds-linter/cli badge --out agent-readiness-badge.svg   # Generate README Age
             target="_blank"
             rel="noopener noreferrer"
           >
-            Spec v1.0.0
+            Spec
           </a>
-          <a
-            href="https://github.com/schmalaa/ds-linter/blob/main/AGENTS.md"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            AGENTS.md
-          </a>
-          <a href="#downloads">Downloads</a>
         </div>
       </div>
     </footer>
