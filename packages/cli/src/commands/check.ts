@@ -1,3 +1,5 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, extname, resolve } from 'node:path';
 import {
   COMPONENT_CONTRACT_SCHEMA_VERSION,
   type Diagnostic,
@@ -6,6 +8,7 @@ import {
 } from '@ds-linter/core';
 import { gradeCode } from '@ds-linter/eval';
 import { loadProject } from '../loader.js';
+import { renderBaselineHtmlReport, renderBaselineMarkdownReport } from '../report.js';
 import type { CommandResult } from './init.js';
 
 export interface CheckCommandOptions {
@@ -13,6 +16,7 @@ export interface CheckCommandOptions {
   configPath?: string;
   formatJson: boolean;
   strict: boolean;
+  reportPath?: string;
 }
 
 function formatLocation(diag: Diagnostic): string {
@@ -52,6 +56,27 @@ export async function runCheckCommand(options: CheckCommandOptions): Promise<Com
   const failed = drift.summary.errorCount > 0 || (options.strict && drift.summary.warningCount > 0);
   const exitCode = failed ? 1 : 0;
 
+  let writtenReportPath: string | undefined;
+  if (options.reportPath) {
+    const targetPath = resolve(options.cwd, options.reportPath);
+    const reportInput = {
+      designSystemName: project.contract.designSystem.name,
+      framework: project.contract.designSystem.framework,
+      contractHash,
+      componentCount: project.contract.components.length,
+      tokenCount: project.contract.tokens.length,
+      contextFilePaths: project.contextFiles.map((file) => file.path),
+      drift,
+    };
+    const isHtml = extname(targetPath).toLowerCase() === '.html';
+    const reportContent = isHtml
+      ? renderBaselineHtmlReport(reportInput)
+      : renderBaselineMarkdownReport(reportInput);
+    await mkdir(dirname(targetPath), { recursive: true });
+    await writeFile(targetPath, reportContent, 'utf8');
+    writtenReportPath = options.reportPath;
+  }
+
   if (options.formatJson) {
     const payload = {
       schemaVersion: COMPONENT_CONTRACT_SCHEMA_VERSION,
@@ -66,6 +91,7 @@ export async function runCheckCommand(options: CheckCommandOptions): Promise<Com
       health: drift.health,
       summary: drift.summary,
       diagnostics: drift.diagnostics,
+      ...(writtenReportPath ? { reportPath: writtenReportPath } : {}),
     };
     return {
       exitCode,
@@ -102,6 +128,10 @@ export async function runCheckCommand(options: CheckCommandOptions): Promise<Com
         lines.push(`          -> ${diag.suggestion}`);
       }
     }
+  }
+
+  if (writtenReportPath) {
+    lines.push('', `Baseline report written to ${writtenReportPath}`);
   }
 
   return {

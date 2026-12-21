@@ -16,6 +16,7 @@ import { runInitCommand } from './commands/init.js';
 
 export * from './config.js';
 export * from './loader.js';
+export * from './report.js';
 
 export type CliCommand =
   | 'init'
@@ -60,6 +61,7 @@ Options:
   --out <path>            Output file path for \`compile\`
   --format json           Output structured JSON (agent-friendly)
   --strict                Exit non-zero on warnings as well as errors (\`check\`)
+  --report [path]         Write a shareable baseline audit report (.md or .html, default: ds-lint-report.md) (\`check\`)
   --force                 Overwrite existing ds-lint.config.json (\`init\`)
   --dry-run               Preview compiled Markdown (\`compile\`) or run mock eval providers (\`eval\`)
   --mode <scoped|full>    Evaluation scoping mode (\`eval\`, default: scoped)
@@ -199,11 +201,18 @@ export async function runCliAsync(argv: string[], options?: RunCliOptions): Prom
     }
 
     if (rawCommand === 'check') {
+      let reportPath: string | undefined;
+      const reportIdx = rest.indexOf('--report');
+      if (reportIdx !== -1) {
+        const nextArg = rest[reportIdx + 1];
+        reportPath = nextArg && !nextArg.startsWith('-') ? nextArg : 'ds-lint-report.md';
+      }
       return await runCheckCommand({
         cwd,
         configPath: getFlagValue(rest, '--config'),
         formatJson,
         strict: hasFlag(rest, '--strict'),
+        reportPath,
       });
     }
 
