@@ -70,14 +70,14 @@
     </header>
 
     <main>
-      <!-- 1. Hero + One Quiet Example -->
+      <!-- 1. Hero + Instant Visual Flow -->
       <section class="hero">
         <div class="container narrow">
           <h1>Keep AI coding tools faithful to your design system.</h1>
           <p class="lead">
             <strong>ds-linter</strong> checks AI-generated UI against your real components and
-            design tokens, and keeps your <code>AGENTS.md</code> in sync with code. No AI judge,
-            just deterministic code parsing.
+            design tokens, and compiles accurate <code>AGENTS.md</code> docs straight from code.
+            Deterministic parsing, no AI judge.
           </p>
 
           <div class="hero-actions">
@@ -102,18 +102,154 @@
             </div>
           </div>
 
-          <figure class="diff-card" aria-label="Example AI misuse caught by ds-linter">
-            <div class="diff-head">
-              <span>Example caught on a pull request</span>
-              <span class="diff-meta">React &amp; Web Components</span>
+          <figure
+            class="hero-flow"
+            aria-label="How ds-linter checks AI-generated UI against your design system"
+          >
+            <div class="flow-grid">
+              <!-- Step 1: Unchecked AI Output -->
+              <div class="flow-card">
+                <div class="flow-card-head">
+                  <strong>AI-Generated UI</strong>
+                  <span>Invented props &amp; raw styles</span>
+                </div>
+                <div class="flow-window">
+                  <div class="flow-window-bar" aria-hidden="true">
+                    <span class="win-dots"><i></i><i></i><i></i></span>
+                    <span class="win-tag">ActionModal.tsx</span>
+                  </div>
+                  <div class="flow-window-body">
+                    <div class="flow-code-row">
+                      <span class="flow-glyph flow-glyph-bad" aria-hidden="true">!</span>
+                      <code class="flow-code"
+                        >&lt;Button <mark class="hl-bad">size="lg"</mark><br />&nbsp;&nbsp;<mark
+                          class="hl-bad"
+                          >color="#dc2626"</mark
+                        >&gt;</code
+                      >
+                    </div>
+                    <div class="flow-preview" aria-hidden="true">
+                      <svg class="wireframe-box" viewBox="0 0 78 28" fill="none">
+                        <rect
+                          x="0.75"
+                          y="0.75"
+                          width="76.5"
+                          height="26.5"
+                          rx="4"
+                          stroke="#a8a29e"
+                          stroke-width="1.2"
+                        />
+                        <line x1="2" y1="2" x2="76" y2="26" stroke="#d6d3d1" stroke-width="1" />
+                        <line x1="76" y1="2" x2="2" y2="26" stroke="#d6d3d1" stroke-width="1" />
+                      </svg>
+                      <div class="wireframe-lines">
+                        <span></span>
+                        <span></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Arrow 1 -->
+              <div class="flow-arrow" aria-hidden="true">
+                <svg viewBox="0 0 28 16" fill="none">
+                  <line
+                    x1="1"
+                    y1="8"
+                    x2="24"
+                    y2="8"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  />
+                  <polyline
+                    points="19,3.5 25,8 19,12.5"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+
+              <!-- Step 2: ds-linter Deterministic Check -->
+              <div class="flow-card flow-card-core">
+                <div class="core-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <polyline
+                      points="5.5,12.5 10,17 18.5,7.5"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </div>
+                <strong class="core-title"><span class="core-mark" aria-hidden="true"></span>ds-linter</strong>
+                <span class="core-sub">Automated Design System Check</span>
+                <span class="core-sources">Components · Tokens · AGENTS.md</span>
+                <div class="core-cmd">
+                  <code><span class="core-prompt">$</span> ds-lint check</code>
+                </div>
+              </div>
+
+              <!-- Arrow 2 -->
+              <div class="flow-arrow" aria-hidden="true">
+                <svg viewBox="0 0 28 16" fill="none">
+                  <line
+                    x1="1"
+                    y1="8"
+                    x2="24"
+                    y2="8"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  />
+                  <polyline
+                    points="19,3.5 25,8 19,12.5"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+
+              <!-- Step 3: Token-Compliant Design System Output -->
+              <div class="flow-card">
+                <div class="flow-card-head">
+                  <strong>Matches Design System</strong>
+                  <span>Verified, token-compliant code</span>
+                </div>
+                <div class="flow-window">
+                  <div class="flow-window-bar" aria-hidden="true">
+                    <span class="win-dots"><i></i><i></i><i></i></span>
+                    <span class="win-tag win-tag-good">98/100 (A)</span>
+                  </div>
+                  <div class="flow-window-body">
+                    <div class="flow-code-row">
+                      <span class="flow-glyph flow-glyph-good" aria-hidden="true">✓</span>
+                      <code class="flow-code"
+                        >&lt;Button <mark class="hl-good">scale="l"</mark><br />&nbsp;&nbsp;<mark
+                          class="hl-good"
+                          >variant="danger"</mark
+                        >&gt;</code
+                      >
+                    </div>
+                    <div class="flow-preview" aria-hidden="true">
+                      <span class="rendered-btn">Button</span>
+                      <span class="rendered-check">✓</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <pre class="diff-body"><code><span class="diff-del">- &lt;Button size="lg" variant="ghost" style={{ color: '#dc2626', gap: '20px' }}&gt;</span>
-<span class="diff-note">  × Prop "size" does not exist (use "scale"). "ghost" is not a valid variant. Use design tokens instead of raw color/px.</span>
-<span class="diff-add">+ &lt;Button scale="l" variant="danger" className="gap-md"&gt;</span></code></pre>
-            <figcaption class="diff-caption">
-              Runs inside your own CI runner (your code never leaves your repo) and flags made-up
+
+            <figcaption class="flow-caption">
+              Runs inside your own CI runner (your code never leaves your repo). Flags made-up
               props, invalid values, missing required props, fake slots, hardcoded styles, and stale
-              AI docs.
+              AI docs across React &amp; Web Components.
             </figcaption>
           </figure>
         </div>

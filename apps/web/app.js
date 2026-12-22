@@ -69,6 +69,21 @@ function initMobileNav() {
   }
 }
 
+function initLocalDevLinks() {
+  const { hostname } = window.location;
+  if (hostname !== 'localhost' && hostname !== '127.0.0.1') return;
+
+  const prodOrigin = 'https://dashboard-schmalaas-projects.vercel.app';
+  const localOrigin = `http://${hostname}:4174`;
+  for (const link of document.querySelectorAll(`a[href^="${prodOrigin}"]`)) {
+    const href = link.getAttribute('href');
+    if (href) {
+      link.setAttribute('href', href.replace(prodOrigin, localOrigin));
+    }
+  }
+}
+
 initCopyButtons();
 initPrintButtons();
 initMobileNav();
+initLocalDevLinks();
