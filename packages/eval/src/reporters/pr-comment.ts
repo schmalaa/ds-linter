@@ -59,6 +59,7 @@ export interface PrCommentReportInput {
   };
   failOnDrift?: boolean;
   failOnRegression?: boolean;
+  dashboardUrl?: string;
 }
 
 const MAX_INLINE_DIAGNOSTICS = 5;
@@ -370,9 +371,21 @@ export function renderPrCommentMarkdown(input: PrCommentReportInput): string {
     sections.push(patchParts.join('\n'));
   }
 
-  sections.push(
-    '<sub>Generated deterministically by <strong>ds-linter</strong> · AST &amp; token grading (no LLM-as-a-judge).</sub>',
-  );
+  const cleanDashboardUrl = input.dashboardUrl?.trim().replace(/\/api\/runs\/?$/, '');
+  if (cleanDashboardUrl) {
+    const safeHref = cleanDashboardUrl.replaceAll('"', '&quot;');
+    sections.push(
+      `<sub>Generated deterministically by <strong>ds-linter</strong> · AST &amp; token grading (no LLM-as-a-judge) · <a href="${safeHref}">View score history &amp; Mistake Radar →</a></sub>`,
+    );
+  } else if (input.behavioral?.baselineScore === undefined) {
+    sections.push(
+      '<sub>Generated deterministically by <strong>ds-linter</strong> · AST &amp; token grading (no LLM-as-a-judge) · Stateless run (no baseline stored): <a href="https://dashboard-schmalaas-projects.vercel.app/">Connect ds-linter Cloud</a> for 12-month ROI history, managed 3-model evals (0 API keys) &amp; 1-click Fix PRs.</sub>',
+    );
+  } else {
+    sections.push(
+      '<sub>Generated deterministically by <strong>ds-linter</strong> · AST &amp; token grading (no LLM-as-a-judge).</sub>',
+    );
+  }
 
   return `${sections.join('\n\n')}\n`;
 }

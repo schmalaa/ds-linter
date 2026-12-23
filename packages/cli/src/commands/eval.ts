@@ -243,6 +243,7 @@ export async function runEvalCommand(options: EvalCommandOptions): Promise<Comma
     },
     failOnDrift: options.failOnDrift,
     failOnRegression: options.failOnRegression,
+    ...(options.uploadUrl ? { dashboardUrl: options.uploadUrl } : {}),
   });
 
   // 6. Optionally Post/Update PR Comment when running inside GitHub PR CI

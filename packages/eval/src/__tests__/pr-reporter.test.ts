@@ -76,9 +76,20 @@ describe('renderPrCommentMarkdown', () => {
     expect(md).toContain('`sp-button`, `sp-dialog`');
     expect(md).toContain('### Model-by-Model Breakdown');
     expect(md).toContain('| `claude-3-7-sonnet` | `anthropic` | **94/100 (A)** | — | `100%` |');
+    expect(md).toContain('Stateless run (no baseline stored)');
+    expect(md).toContain('Connect ds-linter Cloud');
     expect(md).not.toContain('### Top Hallucinations Detected');
     expect(md).not.toContain('### Static Drift Diagnostics');
     expect(md).not.toContain('Suggested `AGENTS.md` Patch');
+
+    const connectedMd = renderPrCommentMarkdown({
+      ...input,
+      dashboardUrl: 'https://dashboard.acme.dev/api/runs',
+    });
+    expect(connectedMd).toContain(
+      '<a href="https://dashboard.acme.dev">View score history &amp; Mistake Radar →</a>',
+    );
+    expect(connectedMd).not.toContain('Stateless run (no baseline stored)');
   });
 
   it('renders a static drift blocking failure with inline diagnostics (<= 5) and collapsible diagnostics (> 5)', () => {

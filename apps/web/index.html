@@ -14,6 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="./brand.css" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body id="top">
@@ -22,6 +23,7 @@
         <a href="#top" class="brand">ds-linter</a>
 
         <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#how-it-works">How it works</a>
           <a href="#proof">Results</a>
           <a href="#pricing">Pricing</a>
           <a href="#downloads">Guides</a>
@@ -53,6 +55,7 @@
       </div>
 
       <nav class="mobile-nav" id="mobile-nav" hidden aria-label="Mobile navigation">
+        <a href="#how-it-works">How it works</a>
         <a href="#proof">Results</a>
         <a href="#pricing">Pricing</a>
         <a href="#downloads">Guides</a>
@@ -75,9 +78,8 @@
         <div class="container narrow">
           <h1>Keep AI coding tools faithful to your design system.</h1>
           <p class="lead">
-            <strong>ds-linter</strong> checks AI-generated UI against your real components and
-            design tokens, and compiles accurate <code>AGENTS.md</code> docs straight from code.
-            Deterministic parsing, no AI judge.
+            <strong>ds-linter</strong> syncs your real components and tokens to
+            <code>AGENTS.md</code>, and blocks invented props or raw CSS on pull requests.
           </p>
 
           <div class="hero-actions">
@@ -246,23 +248,135 @@
               </div>
             </div>
 
-            <figcaption class="flow-caption">
-              Runs inside your own CI runner (your code never leaves your repo). Flags made-up
-              props, invalid values, missing required props, fake slots, hardcoded styles, and stale
-              AI docs across React &amp; Web Components.
+            <figcaption class="trust-strip" aria-label="Supported stacks and security">
+              <span>React TS &amp; Web Components</span>
+              <span>CSS &amp; W3C Tokens</span>
+              <span>Cursor, Claude Code &amp; Copilot</span>
+              <span>Code stays in your CI</span>
             </figcaption>
           </figure>
         </div>
       </section>
 
-      <!-- 2. Proof -->
+      <!-- 2. How It Works: Two-Step Closed Loop -->
+      <section class="section" id="how-it-works">
+        <div class="container narrow">
+          <h2>Two steps: teach the agent, check the PR.</h2>
+          <p class="section-lead">
+            Prevent component misuse before code is written, and catch anything that slips past.
+          </p>
+
+          <div class="loop-grid">
+            <!-- Step 1: Prevent -->
+            <article class="loop-card">
+              <div class="loop-head">
+                <span class="step-pill">Step 1 · Prevent</span>
+                <h3>Sync <code>AGENTS.md</code> from real code</h3>
+                <p>
+                  Compiles TypeScript props, Web Components, and tokens into lean docs that never
+                  go stale.
+                </p>
+              </div>
+
+              <div class="artifact-box" aria-label="Compiled AGENTS.md preview">
+                <div class="artifact-bar">
+                  <span class="artifact-file">AGENTS.md</span>
+                  <span class="artifact-tag artifact-tag-blue">Auto-synced</span>
+                </div>
+                <div class="artifact-body artifact-mono">
+                  <div class="artifact-dim">&lt;!-- ds-lint:start --&gt;</div>
+                  <div>
+                    <strong>Button</strong> · <code>scale</code> (<code>'s'|'m'|'l'</code>),
+                    <code>variant</code>
+                  </div>
+                  <div>
+                    <strong>Tokens</strong> · <code>--color-danger</code>, <code>--space-md</code>
+                  </div>
+                  <div class="artifact-dim">&lt;!-- ds-lint:end --&gt;</div>
+                </div>
+                <div class="artifact-foot">
+                  <code><span class="prompt">$</span> ds-lint compile</code>
+                  <span>0 drift errors</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Step 2: Catch -->
+            <article class="loop-card">
+              <div class="loop-head">
+                <span class="step-pill">Step 2 · Catch</span>
+                <h3>Gate pull requests in CI</h3>
+                <p>
+                  Parses changed UI deterministically (no AI judge) and posts the exact prop or
+                  token fix.
+                </p>
+              </div>
+
+              <div class="artifact-box" aria-label="GitHub pull request check preview">
+                <div class="artifact-bar">
+                  <span class="artifact-file">PR #142 comment</span>
+                  <svg
+                    class="mini-badge-svg"
+                    width="128"
+                    height="18"
+                    viewBox="0 0 128 18"
+                    role="img"
+                    aria-label="Agent-Ready: 98/100 (A)"
+                  >
+                    <rect width="70" height="18" rx="3" fill="#1e293b" />
+                    <rect x="67" width="61" height="18" rx="3" fill="#15803d" />
+                    <rect x="67" width="4" height="18" fill="#15803d" />
+                    <text
+                      x="35"
+                      y="12.5"
+                      fill="#f8fafc"
+                      font-family="Inter, sans-serif"
+                      font-size="9.5"
+                      font-weight="600"
+                      text-anchor="middle"
+                    >
+                      Agent-Ready
+                    </text>
+                    <text
+                      x="97.5"
+                      y="12.5"
+                      fill="#ffffff"
+                      font-family="JetBrains Mono, monospace"
+                      font-size="9.5"
+                      font-weight="600"
+                      text-anchor="middle"
+                    >
+                      98/100 (A)
+                    </text>
+                  </svg>
+                </div>
+                <div class="artifact-body artifact-list">
+                  <div class="pr-finding">
+                    <span class="pr-bad">× size="lg"</span>
+                    <span class="pr-fix">→ use <code>scale="l"</code></span>
+                  </div>
+                  <div class="pr-finding">
+                    <span class="pr-bad">× #dc2626</span>
+                    <span class="pr-fix">→ use <code>var(--color-danger)</code></span>
+                  </div>
+                </div>
+                <div class="artifact-foot">
+                  <code><span class="prompt">$</span> ds-lint eval --ci</code>
+                  <span>AST &amp; tsc verified</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Proof -->
       <section class="section" id="proof">
         <div class="container narrow">
-          <h2>What happened when we tested it.</h2>
+          <h2>Clean agent docs lifted passing screens from 65% to 85%.</h2>
           <p class="section-lead">
-            We asked two AI models (<code>gemini-3.8-flash</code> and <code>qwen3:14b</code>) to
-            build five common UI screens using four popular open-source design systems. With normal
-            docs, the AI met our
+            We tested <code>gemini-3.8-flash</code> and <code>qwen3:14b</code> across five UI
+            screens on four open-source design systems. A screen only meets our
             <span class="inline-hint" tabindex="0" aria-describedby="quality-bar-hint">
               quality bar<span class="inline-hint-badge" aria-hidden="true">?</span>
               <span class="inline-hint-popover" id="quality-bar-hint" role="tooltip">
@@ -304,41 +418,54 @@
                 </span>
               </span>
             </span>
-            on only <strong>68% of screens</strong> (65% on Gemini). When we gave the same models
-            clean docs generated by <code>ds-lint compile</code>, passing screens jumped to
-            <strong>78% overall</strong> and <strong>85% on Gemini</strong>.
+            at <strong>90/100+</strong> with zero compiler errors.
           </p>
+
+          <div class="stat-strip" aria-label="Benchmark highlights">
+            <div class="stat-tile">
+              <strong class="stat-value">65% → <span class="num-good">85%</span></strong>
+              <span class="stat-label">Passing screens on Gemini</span>
+            </div>
+            <div class="stat-tile">
+              <strong class="stat-value">50% → <span class="num-good">80%</span></strong>
+              <span class="stat-label">Primer React pass rate (+8 pts)</span>
+            </div>
+            <div class="stat-tile">
+              <strong class="stat-value">0 AI judges</strong>
+              <span class="stat-label">100% deterministic AST grading</span>
+            </div>
+          </div>
 
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
                   <th>Design System</th>
-                  <th>Before</th>
-                  <th>After <code>ds-lint</code></th>
+                  <th>Standard Docs</th>
+                  <th>With <code>ds-lint</code></th>
                   <th>Passing Screens</th>
-                  <th>Top Mistake Caught</th>
+                  <th>Top AI Misuse Caught</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td><strong>Primer React</strong></td>
                   <td>85</td>
-                  <td class="num-good">93</td>
-                  <td class="num-good">50% → 80%</td>
+                  <td><strong class="num-good">93</strong> <span class="delta-pill">+8</span></td>
+                  <td><strong class="num-good">50% → 80%</strong></td>
                   <td>Invalid <code>leadingVisual</code> prop (23x)</td>
                 </tr>
                 <tr>
                   <td><strong>Mantine</strong></td>
                   <td>91</td>
-                  <td class="num-good">92</td>
-                  <td class="num-good">60% → 70%</td>
+                  <td><strong class="num-good">92</strong> <span class="delta-pill">+1</span></td>
+                  <td><strong class="num-good">60% → 70%</strong></td>
                   <td>Deprecated v6 <code>icon</code> prop (66x)</td>
                 </tr>
                 <tr>
                   <td><strong>Spectrum WC</strong></td>
                   <td>86</td>
-                  <td>89</td>
+                  <td><strong class="num-good">89</strong> <span class="delta-pill">+3</span></td>
                   <td>60% → 60%</td>
                   <td>Hardcoded CSS <code>gap</code> px (24x)</td>
                 </tr>
@@ -354,42 +481,157 @@
           </div>
 
           <p class="footnote">
-            Tested across five screens (data table, form, delete modal, filter toolbar, settings
-            panel). A screen passes if it compiles cleanly and scores 90/100+ using real props,
-            valid values, and design tokens. Reproduce locally with
-            <code>npm run benchmark:live</code>.
+            80 live runs across data table, form, delete modal, filter toolbar, and settings panel.
+            Reproduce locally with <code>npm run benchmark:live</code>.
           </p>
         </div>
       </section>
 
-      <!-- 3. Pricing -->
+      <!-- 4. Pricing & Cloud Value -->
       <section class="section" id="pricing">
         <div class="container narrow">
-          <h2>Priced per repository, never per seat.</h2>
+          <h2>Start free locally. Upgrade to protect every PR.</h2>
           <p class="section-lead">
-            Design system teams are small (2 to 8 people) supporting hundreds of engineers. Start
-            free locally, and upgrade only when you want automated PR checks and history.
+            Priced per repository, never per seat. The free CLI checks static docs on one laptop;
+            <strong>Team Cloud</strong> tests live AI behavior across your whole engineering org.
           </p>
+
+          <!-- Visual Preview of What Paid Cloud Unlocks -->
+          <div class="cloud-showcase" aria-label="What Team Cloud unlocks beyond the local CLI">
+            <div class="showcase-bar">
+              <div class="showcase-brand">
+                <span class="brand">ds-linter <span class="brand-tag">console</span></span>
+                <span class="tech-chip">@acme/design-system</span>
+              </div>
+              <span class="pill pill-accent">Included in Team ($99/mo)</span>
+            </div>
+
+            <div class="showcase-grid">
+              <!-- Perk 1: Leadership ROI Trendline -->
+              <div class="showcase-col">
+                <div class="showcase-kicker">
+                  <strong>12-Month Trendline</strong>
+                  <span class="delta-pill">+30 pts</span>
+                </div>
+                <div class="showcase-visual" aria-hidden="true">
+                  <svg class="mini-trend-svg" viewBox="0 0 200 54" fill="none">
+                    <line x1="8" y1="44" x2="192" y2="44" stroke="#e7e5e4" stroke-width="1" />
+                    <line
+                      x1="8"
+                      y1="14"
+                      x2="192"
+                      y2="14"
+                      stroke="#e7e5e4"
+                      stroke-width="1"
+                      stroke-dasharray="3 3"
+                    />
+                    <polyline
+                      points="18,38 74,29 130,18 182,11"
+                      stroke="#15803d"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <circle cx="18" cy="38" r="3" fill="#b45309" />
+                    <circle cx="74" cy="29" r="3" fill="#2563eb" />
+                    <circle cx="130" cy="18" r="3" fill="#15803d" />
+                    <circle cx="182" cy="11" r="3.5" fill="#15803d" />
+                  </svg>
+                  <div class="trend-ticks tabular">
+                    <span>v2.1: 68</span>
+                    <span>v2.2: 79</span>
+                    <span>v2.3: 91</span>
+                    <strong class="num-good">v2.4: 98</strong>
+                  </div>
+                </div>
+                <p class="showcase-copy">
+                  Prove design-system fidelity to leadership release over release, instead of
+                  one-off terminal logs.
+                </p>
+              </div>
+
+              <!-- Perk 2: Managed 3-Model PR Gate -->
+              <div class="showcase-col">
+                <div class="showcase-kicker">
+                  <strong>Managed PR Evals</strong>
+                  <span class="pill">0 API keys</span>
+                </div>
+                <div class="showcase-visual mini-bars tabular" aria-hidden="true">
+                  <div class="mini-bar-row">
+                    <span>Claude</span>
+                    <div class="mini-track"><i style="width: 98%"></i></div>
+                    <strong>98</strong>
+                  </div>
+                  <div class="mini-bar-row">
+                    <span>Gemini</span>
+                    <div class="mini-track"><i style="width: 94%"></i></div>
+                    <strong>94</strong>
+                  </div>
+                  <div class="mini-bar-row">
+                    <span>GPT</span>
+                    <div class="mini-track"><i class="is-blue" style="width: 88%"></i></div>
+                    <strong>88</strong>
+                  </div>
+                </div>
+                <p class="showcase-copy">
+                  Know if a prop rename confuses Claude or GPT before you publish, without managing
+                  three AI vendor accounts.
+                </p>
+              </div>
+
+              <!-- Perk 3: Cross-PR Mistake Radar & 1-Click Fix -->
+              <div class="showcase-col">
+                <div class="showcase-kicker">
+                  <strong>Mistake Radar &amp; Fix PR</strong>
+                  <span class="pill pill-bad">66x</span>
+                </div>
+                <div class="showcase-visual radar-box" aria-hidden="true">
+                  <div class="radar-hit">
+                    <code>icon=</code> misused across 14 PRs
+                  </div>
+                  <div class="radar-action">
+                    <span>Guardrail patch ready</span>
+                    <span class="radar-btn">Open Fix PR →</span>
+                  </div>
+                </div>
+                <p class="showcase-copy">
+                  Spot recurring hallucinations across pull requests and open the
+                  <code>AGENTS.md</code> fix branch in one click.
+                </p>
+              </div>
+            </div>
+          </div>
 
           <div class="pricing-grid">
             <article class="price-card">
-              <h3>Open Source</h3>
+              <div class="price-head">
+                <h3>Open Source</h3>
+                <span class="price-for">Solo devs &amp; public OSS</span>
+              </div>
               <p class="price"><strong>$0</strong> <span>forever</span></p>
               <ul class="plain-list">
-                <li>Local CLI (<code>init</code>, <code>check</code>, <code>compile</code>, <code>badge</code>)</li>
-                <li>React TS, Web Components &amp; design tokens</li>
-                <li>JSON output for coding agents to self-heal docs</li>
+                <li><strong>Unlimited local CLI</strong> (<code>init</code>, <code>check</code>, <code>compile</code>, <code>badge</code>)</li>
+                <li><strong>Static docs-to-code checks</strong> for React, WC &amp; tokens</li>
+                <li><strong>Public repos + last 5 runs</strong> in Cloud Console (BYOK)</li>
+                <li><strong>JSON diagnostics</strong> so local agents self-heal docs</li>
               </ul>
               <a class="btn btn-ghost btn-block" href="#downloads">Start with Free CLI</a>
             </article>
 
             <article class="price-card price-card-featured">
-              <h3>Team</h3>
+              <div class="price-head">
+                <div class="price-title-row">
+                  <h3>Team</h3>
+                  <span class="popular-pill">Popular</span>
+                </div>
+                <span class="price-for">Product &amp; DS teams in CI</span>
+              </div>
               <p class="price"><strong>$99</strong> <span>/ mo per repo</span></p>
               <ul class="plain-list">
-                <li>GitHub Action PR checks with sticky comments</li>
-                <li>Multi-model evals (Claude, Gemini, GPT)</li>
-                <li>Score history dashboard &amp; live README badges</li>
+                <li><strong>Private repos &amp; 12-month history</strong> to prove DS ROI</li>
+                <li><strong>Managed 3-model PR evals</strong> (Claude, Gemini &amp; GPT included)</li>
+                <li><strong>Baseline regression gate</strong> against <code>main</code> + PR comments</li>
+                <li><strong>Cross-PR mistake radar</strong> &amp; 1-click <code>AGENTS.md</code> Fix PRs</li>
               </ul>
               <a
                 class="btn btn-primary btn-block"
@@ -402,12 +644,16 @@
             </article>
 
             <article class="price-card">
-              <h3>Enterprise</h3>
+              <div class="price-head">
+                <h3>Enterprise</h3>
+                <span class="price-for">Regulated orgs &amp; VPCs</span>
+              </div>
               <p class="price"><strong>$499+</strong> <span>/ mo</span></p>
               <ul class="plain-list">
-                <li>Self-hosted runners (code stays in your VPC)</li>
-                <li>Custom endpoints (Bedrock, Vertex, Azure)</li>
-                <li>Private registries &amp; dedicated onboarding</li>
+                <li><strong>Self-hosted VPC runners</strong> (code never leaves your network)</li>
+                <li><strong>Custom LLM endpoints</strong> (Bedrock, Vertex, Azure)</li>
+                <li><strong>Private npm registries</strong> &amp; multi-brand monorepos</li>
+                <li><strong>SSO, audit logs</strong>, custom SLA &amp; dedicated setup</li>
               </ul>
               <a
                 class="btn btn-ghost btn-block"
@@ -422,19 +668,22 @@
         </div>
       </section>
 
-      <!-- 4. Share / Downloads -->
+      <!-- 5. Share / Downloads -->
       <section class="section" id="downloads">
         <div class="container narrow">
           <h2>Share with your team.</h2>
           <p class="section-lead">
-            Short, readable guides you can hand to leadership, design, or engineering in one click.
+            One-click briefs for leadership, design, and engineering.
           </p>
 
           <ul class="resource-list">
             <li class="resource-row">
               <div>
-                <strong>Executive Brief</strong>
-                <p>The problem, benchmark results, VPC security, and pricing on two clean pages.</p>
+                <div class="resource-title-row">
+                  <strong>Executive Brief</strong>
+                  <span class="role-pill">Leadership · 2-page PDF</span>
+                </div>
+                <p>The problem, benchmark lift, VPC security, and per-repo pricing.</p>
               </div>
               <div class="resource-links">
                 <a
@@ -456,7 +705,10 @@
 
             <li class="resource-row">
               <div>
-                <strong>Design &amp; Token Fidelity Guide</strong>
+                <div class="resource-title-row">
+                  <strong>Design &amp; Token Fidelity Guide</strong>
+                  <span class="role-pill">Design Systems</span>
+                </div>
                 <p>How tokens, variants, slots, and <code>DESIGN.md</code> stay protected.</p>
               </div>
               <div class="resource-links">
@@ -479,8 +731,11 @@
 
             <li class="resource-row">
               <div>
-                <strong>Developer Quickstart &amp; SDK</strong>
-                <p>CLI commands, deterministic rules, ingestors, and TypeScript SDK snippet.</p>
+                <div class="resource-title-row">
+                  <strong>Developer Quickstart &amp; SDK</strong>
+                  <span class="role-pill">Engineering</span>
+                </div>
+                <p>CLI commands, deterministic rules, ingestors, and TypeScript SDK.</p>
               </div>
               <div class="resource-links">
                 <a
@@ -502,7 +757,10 @@
 
             <li class="resource-row">
               <div>
-                <strong>Drop-In GitHub Action</strong>
+                <div class="resource-title-row">
+                  <strong>Drop-In GitHub Action</strong>
+                  <span class="role-pill">CI Workflow</span>
+                </div>
                 <p>Ready for <code>.github/workflows/ds-lint.yml</code> with BYOK caching.</p>
               </div>
               <div class="resource-links">
@@ -524,6 +782,7 @@
       <div class="container narrow footer-inner">
         <span>ds-linter</span>
         <div class="footer-links">
+          <a href="./design.html">Brand &amp; UI</a>
           <a href="https://dashboard-schmalaas-projects.vercel.app/" target="_blank" rel="noopener noreferrer">
             Dashboard
           </a>

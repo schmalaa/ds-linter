@@ -311,5 +311,6 @@ describe('Phase 2 CLI end-to-end dogfooding (init -> check -> compile -> check)'
     expect(checkRes.exitCode).toBe(0);
     expect(checkRes.stdout).toContain('Context Health Score: 100/100 (A)');
     expect(checkRes.stdout).toContain('No code-to-context drift detected.');
+    expect(checkRes.stdout).toContain('Tip: Static check verifies docs match code');
   });
 });

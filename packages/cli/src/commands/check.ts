@@ -134,6 +134,12 @@ export async function runCheckCommand(options: CheckCommandOptions): Promise<Com
     lines.push('', `Baseline report written to ${writtenReportPath}`);
   }
 
+  lines.push(
+    '',
+    'Tip: Static check verifies docs match code, not live AI behavior on PRs.',
+    '     Test Claude, Gemini & GPT in CI and track 12-month score history: https://ds-linter-web.vercel.app/#pricing',
+  );
+
   return {
     exitCode,
     stdout: `${lines.join('\n')}\n`,

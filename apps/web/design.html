@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ds-linter | Brand &amp; UI Design Specification</title>
+    <meta
+      name="description"
+      content="Living brand tokens, typography, and reusable UI primitives for the ds-linter editorial site and developer dashboard."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./brand.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body id="top">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="./index.html" class="brand">
+          ds-linter <span class="brand-tag">design</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Specification sections">
+          <a href="#spectrum">Spectrum</a>
+          <a href="#tokens">Tokens</a>
+          <a href="#typography">Typography</a>
+          <a href="#primitives">Components</a>
+          <a href="./index.html">Homepage</a>
+        </nav>
+
+        <div class="header-actions">
+          <a
+            class="btn btn-primary btn-sm"
+            href="https://dashboard-schmalaas-projects.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open Dashboard
+          </a>
+          <button
+            type="button"
+            class="mobile-toggle"
+            aria-label="Toggle navigation"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+            id="mobile-toggle"
+          >
+            ☰
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-nav" id="mobile-nav" hidden aria-label="Mobile navigation">
+        <a href="#spectrum">Spectrum</a>
+        <a href="#tokens">Tokens</a>
+        <a href="#typography">Typography</a>
+        <a href="#primitives">Components</a>
+        <a href="./index.html">← Back to Homepage</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section class="hero hero-compact">
+        <div class="container narrow">
+          <h1>Editorial clarity outside, technical precision inside.</h1>
+          <p class="lead">
+            One shared CSS token and primitive layer (<code>brand.css</code> +
+            <code>DESIGN.md</code>) powers both the calm marketing site and the high-density
+            evaluation dashboard.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-ghost btn-sm" href="./index.html">← View Homepage</a>
+            <a
+              class="btn btn-primary btn-sm"
+              href="https://dashboard-schmalaas-projects.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Inspect Dashboard →
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1. Brand Spectrum & Lockups -->
+      <section class="section" id="spectrum">
+        <div class="container narrow">
+          <h2>One brand, two intentional densities.</h2>
+          <p class="section-lead">
+            Transitioning from the homepage into the dashboard keeps the same warm paper canvas,
+            cobalt accent, and 1px hairlines while shifting into monospace tabular readouts and
+            dark terminal wells.
+          </p>
+
+          <div class="spec-grid-2">
+            <div class="specimen-box">
+              <div class="specimen-head">
+                <strong>Editorial Surface (Homepage)</strong>
+                <span class="pill pill-accent">16px · Relaxed</span>
+              </div>
+              <div class="specimen-row">
+                <span class="brand">ds-linter</span>
+              </div>
+              <p style="margin: 0; font-size: 0.88rem; color: var(--ds-ink-muted)">
+                Warm stone background (<code>#fafaf9</code>), white cards with
+                <code>1px solid #e7e5e4</code> hairlines, light framed artifact previews, and zero
+                all-caps marketing eyebrows.
+              </p>
+            </div>
+
+            <div class="specimen-box">
+              <div class="specimen-head">
+                <strong>Technical Workbench (Dashboard)</strong>
+                <span class="tech-chip tech-chip-accent">14px · Tabular</span>
+              </div>
+              <div class="specimen-row">
+                <span class="brand">ds-linter <span class="brand-tag">console</span></span>
+              </div>
+              <p style="margin: 0; font-size: 0.88rem; color: var(--ds-ink-muted)">
+                Recessed stone sidebar (<code>#f5f5f4</code>), monospace tabular KPIs, square
+                technical metadata chips for commits and branches, and high-contrast ink terminal
+                wells (<code>#111827</code>).
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Color Tokens -->
+      <section class="section" id="tokens">
+        <div class="container narrow">
+          <h2>Color tokens.</h2>
+          <p class="section-lead">
+            Editorial cobalt carries brand actions; semantic greens, ambers, and reds appear only
+            when real scores or lint diagnostics earn them.
+          </p>
+
+          <div class="swatch-grid">
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: var(--ds-bg)"></div>
+              <div class="swatch-meta">
+                <span class="swatch-name">--ds-bg</span>
+                <span class="swatch-val">#fafaf9</span>
+                <span class="swatch-note">Page &amp; workspace canvas</span>
+              </div>
+            </div>
+
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: var(--ds-bg-subtle)"></div>
+              <div class="swatch-meta">
+                <span class="swatch-name">--ds-bg-subtle</span>
+                <span class="swatch-val">#f5f5f4</span>
+                <span class="swatch-note">Sidebar, table head &amp; chips</span>
+              </div>
+            </div>
+
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: var(--ds-surface)"></div>
+              <div class="swatch-meta">
+                <span class="swatch-name">--ds-surface</span>
+                <span class="swatch-val">#ffffff</span>
+                <span class="swatch-note">Elevated cards &amp; panels</span>
+              </div>
+            </div>
+
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: var(--ds-border)"></div>
+              <div class="swatch-meta">
+                <span class="swatch-name">--ds-border</span>
+                <span class="swatch-val">#e7e5e4</span>
+                <span class="swatch-note">1px structural hairline</span>
+              </div>
+            </div>
+
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: var(--ds-ink)"></div>
+              <div class="swatch-meta">
+                <span class="swatch-name">--ds-ink</span>
+                <span class="swatch-val">#111827</span>
+                <span class="swatch-note">Primary ink &amp; terminal well</span>
+              </div>
+            </div>
+
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: var(--ds-ink-muted)"></div>
+              <div class="swatch-meta">
+                <span class="swatch-name">--ds-ink-muted</span>
+                <span class="swatch-val">#57534e</span>
+                <span class="swatch-note">Secondary stone copy</span>
+              </div>
+            </div>
+
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: var(--ds-accent)"></div>
+              <div class="swatch-meta">
+                <span class="swatch-name">--ds-accent</span>
+                <span class="swatch-val">#2563eb</span>
+                <span class="swatch-note">Signature editorial cobalt</span>
+              </div>
+            </div>
+
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: var(--ds-accent-soft)"></div>
+              <div class="swatch-meta">
+                <span class="swatch-name">--ds-accent-soft</span>
+                <span class="swatch-val">#eff6ff</span>
+                <span class="swatch-note">Active repo &amp; step pills</span>
+              </div>
+            </div>
+
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: var(--ds-good)"></div>
+              <div class="swatch-meta">
+                <span class="swatch-name">--ds-good</span>
+                <span class="swatch-val">#15803d</span>
+                <span class="swatch-note">Grade A (90+) &amp; valid tokens</span>
+              </div>
+            </div>
+
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: var(--ds-warn)"></div>
+              <div class="swatch-meta">
+                <span class="swatch-name">--ds-warn</span>
+                <span class="swatch-val">#b45309</span>
+                <span class="swatch-note">Grade C &amp; drift warnings</span>
+              </div>
+            </div>
+
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: var(--ds-bad)"></div>
+              <div class="swatch-meta">
+                <span class="swatch-name">--ds-bad</span>
+                <span class="swatch-val">#b91c1c</span>
+                <span class="swatch-note">API misuse &amp; lint errors</span>
+              </div>
+            </div>
+
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: var(--ds-terminal-surface)"></div>
+              <div class="swatch-meta">
+                <span class="swatch-name">--ds-terminal-bg</span>
+                <span class="swatch-val">#111827</span>
+                <span class="swatch-note">CLI, YAML &amp; diff wells</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Typography -->
+      <section class="section" id="typography">
+        <div class="container narrow">
+          <h2>Typography &amp; tabular metrics.</h2>
+          <p class="section-lead">
+            <code>Inter</code> keeps prose calm and readable, while <code>JetBrains Mono</code>
+            gives component contracts, scores, and commit hashes crisp alignment.
+          </p>
+
+          <div class="specimen-stack">
+            <div class="specimen-box">
+              <div class="specimen-head">
+                <strong>Inter (--ds-font-sans)</strong>
+                <span class="tech-chip">400 · 500 · 600 · 700</span>
+              </div>
+              <div style="font-size: 1.6rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2">
+                Keep AI coding tools faithful to your design system.
+              </div>
+              <div style="font-size: 0.96rem; color: var(--ds-ink-muted)">
+                Short, plain-English sentences without em-dashes or marketing buzzwords.
+              </div>
+            </div>
+
+            <div class="specimen-box">
+              <div class="specimen-head">
+                <strong>JetBrains Mono (--ds-font-mono)</strong>
+                <span class="tech-chip">tabular-nums</span>
+              </div>
+              <div class="mono tabular" style="font-size: 0.88rem; display: grid; gap: 4px">
+                <div>PR #204 · 9f8e7d6 · behavioral/hallucinated-prop · 98/100 (A)</div>
+                <div>PR #198 · a1b2c3d · drift/undocumented-prop      · 84/100 (B)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Reusable UI Primitives -->
+      <section class="section" id="primitives">
+        <div class="container narrow">
+          <h2>Reusable UI primitives.</h2>
+          <p class="section-lead">
+            Every control below is styled directly by <code>brand.css</code> and shared across both
+            applications.
+          </p>
+
+          <div class="specimen-stack">
+            <!-- Buttons & CLI Pill -->
+            <div class="specimen-box">
+              <div class="specimen-head">
+                <strong>Buttons &amp; Command Pill</strong>
+                <code>.btn · .cmd-pill</code>
+              </div>
+              <div class="specimen-row">
+                <button type="button" class="btn btn-primary">Primary Action →</button>
+                <button type="button" class="btn btn-ghost">Ghost Secondary</button>
+                <button type="button" class="btn btn-primary btn-sm">Small Primary</button>
+                <button type="button" class="btn btn-ghost btn-sm">Small Ghost</button>
+                <button type="button" class="btn-copy">Copy Utility</button>
+              </div>
+              <div class="specimen-row">
+                <div class="cmd-pill" role="group" aria-label="CLI command specimen">
+                  <code><span class="prompt">$</span> npx @ds-linter/cli check</code>
+                  <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy="npx @ds-linter/cli check"
+                  >
+                    Copy
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pills vs Technical Chips -->
+            <div class="specimen-box">
+              <div class="specimen-head">
+                <strong>Status Pills vs. Square Technical Chips</strong>
+                <code>.pill · .grade-pill · .tech-chip</code>
+              </div>
+              <div class="specimen-row">
+                <span class="step-pill">Step 1 · Prevent</span>
+                <span class="grade-pill grade-a">98 · A</span>
+                <span class="grade-pill grade-b">86 · B</span>
+                <span class="grade-pill grade-c">74 · C</span>
+                <span class="grade-pill grade-f">62 · F</span>
+                <span class="delta-pill">+8 pts</span>
+              </div>
+              <div class="specimen-row">
+                <span class="tech-chip">react</span>
+                <span class="tech-chip">web-components</span>
+                <span class="tech-chip">PR #142 · 9f8e7d6</span>
+                <span class="tech-chip">behavioral/hallucinated-prop</span>
+                <span class="tech-chip tech-chip-accent">Team Plan</span>
+              </div>
+            </div>
+
+            <!-- Workbench KPI Cards & Tabs -->
+            <div class="specimen-box">
+              <div class="specimen-head">
+                <strong>Dashboard Tabs &amp; Tabular KPI Tiles</strong>
+                <code>.view-tabs · .kpi-card</code>
+              </div>
+              <div class="view-tabs" role="tablist" aria-label="Sample repository tabs">
+                <button type="button" class="view-tab is-active" role="tab" aria-selected="true">
+                  Overview
+                </button>
+                <button type="button" class="view-tab" role="tab" aria-selected="false">
+                  Setup &amp; Badge
+                </button>
+                <button type="button" class="view-tab" role="tab" aria-selected="false">
+                  Billing
+                </button>
+              </div>
+              <div class="kpi-demo-grid">
+                <div class="kpi-demo-card">
+                  <span class="kpi-demo-label">Docs Health</span>
+                  <div class="kpi-demo-val">
+                    <span>98/100</span>
+                    <span class="grade-pill grade-a">A</span>
+                  </div>
+                  <span class="kpi-demo-sub">0 errors, 0 warnings</span>
+                </div>
+                <div class="kpi-demo-card">
+                  <span class="kpi-demo-label">AI Compliance</span>
+                  <div class="kpi-demo-val">
+                    <span>95/100</span>
+                    <span class="grade-pill grade-a">A</span>
+                  </div>
+                  <span class="kpi-demo-sub">100% passing screens</span>
+                </div>
+                <div class="kpi-demo-card">
+                  <span class="kpi-demo-label">Trend</span>
+                  <div class="kpi-demo-val" style="color: var(--ds-good)">+4 pts</div>
+                  <span class="kpi-demo-sub">Change vs previous run</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Light Artifact vs Dark Terminal & Diff Well -->
+            <div class="spec-grid-2">
+              <div class="artifact-box">
+                <div class="artifact-bar">
+                  <span class="artifact-file">AGENTS.md (Editorial Artifact)</span>
+                  <span class="pill pill-accent">Auto-synced</span>
+                </div>
+                <div class="artifact-body artifact-mono">
+                  <div class="artifact-dim">&lt;!-- ds-lint:start --&gt;</div>
+                  <div>
+                    <strong>Button</strong> · <code>scale</code> (<code>'s'|'m'|'l'</code>),
+                    <code>variant</code>
+                  </div>
+                  <div class="artifact-dim">&lt;!-- ds-lint:end --&gt;</div>
+                </div>
+                <div class="artifact-foot">
+                  <code><span class="prompt">$</span> ds-lint compile</code>
+                  <span>0 drift errors</span>
+                </div>
+              </div>
+
+              <div class="diff-viewer" aria-label="Technical unified diff well">
+                <div class="diff-line diff-hunk">@@ -14,2 +14,2 @@ AGENTS.md</div>
+                <div class="diff-line diff-del">- Button props: size ("sm" | "lg"), color</div>
+                <div class="diff-line diff-add">+ Button props: scale ("s" | "m" | "l"), variant</div>
+                <div class="diff-line">  Tokens: --color-danger, --space-md</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container narrow footer-inner">
+        <span>ds-linter · DESIGN.md specification</span>
+        <div class="footer-links">
+          <a href="./index.html">Homepage</a>
+          <a href="https://dashboard-schmalaas-projects.vercel.app/" target="_blank" rel="noopener noreferrer">
+            Dashboard
+          </a>
+          <a href="https://github.com/schmalaa/ds-linter" target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

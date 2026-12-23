@@ -4,8 +4,10 @@
 
 ## File Map
 
-- `index.html` — Single-scroll semantic HTML5 page with 4 calm, high-whitespace sections: Hero + Code Diff, Proof, Pricing, and Downloads.
-- `styles.css` — Warm light editorial palette (paper `#fafaf9`, white `#ffffff`, ink `#111827`, stone `#57534e`, hairline `#e7e5e4`) + `@media print`.
+- `index.html` — Single-scroll semantic HTML5 page with 5 scannable sections: Hero + 3-Panel Visual Flow, How It Works (2-step Prevent + Catch), Proof, Pricing, and Downloads.
+- `brand.css` — Canonical shared brand tokens (`--ds-*`) and reusable UI primitives (`.brand`, `.btn`, `.pill`, `.tech-chip`, `.artifact-box`, `.terminal-well`, `.data-table`, `.view-tabs`) mirrored in `../ds-linter-cloud/public/brand.css` and documented in root `DESIGN.md`.
+- `styles.css` — Editorial homepage and `/design.html` layout styles layered on top of `brand.css` + `@media print`.
+- `design.html` — Living Brand & UI Design Specification reference sheet (`/design.html`).
 - `app.js` — Minimal vanilla JS (~70 lines): 1-click copy buttons, `window.print()`, and mobile nav toggle.
 - `downloads/` — Direct 1-click downloadable PDFs + Markdown briefs (`ds-linter-executive-brief.{pdf,md}`, `ds-linter-design-guide.{pdf,md}`, `ds-linter-developer-guide.{pdf,md}`, `ds-lint-action.yml`).
 - `scripts/build-pdfs.mjs` — Regenerates all 3 PDFs from the `.md` files via headless Chrome/Edge (`npm run web:pdfs`).
@@ -22,7 +24,7 @@ Users have severe AI fatigue. Every UI and copy change MUST feel human-crafted, 
    - Single signature accent: editorial cobalt `#2563eb` (hover `#1d4ed8`, soft tint `#eff6ff`) for primary CTAs, featured pricing border, inline hint badge, and a whisper-soft hero wash.
    - Semantic accents ONLY where data requires them: muted green `#15803d` (pass/diff add), muted red `#b91c1c` (fail/diff remove), muted amber `#b45309` (warning). No multi-color neon gradients.
 2. **Radical Restraint (Simplicity First):**
-   - Keep the homepage to **4 focused sections** (Hero + Diff, Proof, Pricing, Downloads). Never add redundant persona grids, 5-row rule encyclopedias, or extra card walls.
+   - Keep the homepage to **5 focused, scannable sections** (Hero + 3-Panel Flow, How It Works, Proof, Pricing, Downloads). Never add redundant persona grids, 5-row rule encyclopedias, or extra card walls.
    - **No ALL-CAPS section eyebrows** ("OPEN-CORE CLI & DETERMINISTIC CI GATE", "MEASURABLE RESULTS", etc.) — they are a dead giveaway of AI-generated SaaS copy.
    - **No excessive tabs or toggles** on the marketing site; keep core info directly scannable.
 3. **Human Copy Rules:**
