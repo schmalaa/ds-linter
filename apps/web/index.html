@@ -38,8 +38,9 @@
             href="https://dashboard-schmalaas-projects.vercel.app/"
             target="_blank"
             rel="noopener noreferrer"
+            title="Opens the interactive demo dashboard (no login required)"
           >
-            Get Started
+            Try Demo Dashboard →
           </a>
           <button
             type="button"
@@ -67,7 +68,7 @@
           target="_blank"
           rel="noopener noreferrer"
         >
-          Get Started →
+          Try Demo Dashboard →
         </a>
       </nav>
     </header>
@@ -82,26 +83,33 @@
             <code>AGENTS.md</code>, and blocks invented props or raw CSS on pull requests.
           </p>
 
-          <div class="hero-actions">
-            <a
-              class="btn btn-primary"
-              href="https://dashboard-schmalaas-projects.vercel.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Get Started Free →
-            </a>
-            <div class="cmd-pill" role="group" aria-label="Try the CLI">
-              <code><span class="prompt">$</span> npx @ds-linter/cli check</code>
-              <button
-                type="button"
-                class="copy-btn"
-                data-copy="npx @ds-linter/cli check"
-                aria-label="Copy npx command"
+          <div class="hero-cta">
+            <div class="hero-actions">
+              <a
+                class="btn btn-primary"
+                href="https://dashboard-schmalaas-projects.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                Copy
-              </button>
+                Try Demo Dashboard →
+              </a>
+              <div class="cmd-pill" role="group" aria-label="Try the CLI">
+                <code><span class="prompt">$</span> npx @ds-linter/cli check</code>
+                <button
+                  type="button"
+                  class="copy-btn"
+                  data-copy="npx @ds-linter/cli check"
+                  aria-label="Copy npx command"
+                >
+                  Copy
+                </button>
+              </div>
             </div>
+            <p class="hero-cta-note">
+              <span class="pill pill-accent">Live demo</span>
+              Opens an interactive demo dashboard with sample PR runs (no login required), or create
+              a free account inside to connect your repo.
+            </p>
           </div>
 
           <figure
@@ -503,7 +511,17 @@
                 <span class="brand">ds-linter <span class="brand-tag">console</span></span>
                 <span class="tech-chip">@acme/design-system</span>
               </div>
-              <span class="pill pill-accent">Included in Team ($99/mo)</span>
+              <div class="showcase-bar-actions">
+                <span class="pill pill-accent">Included in Team ($99/mo)</span>
+                <a
+                  class="showcase-demo-link"
+                  href="https://dashboard-schmalaas-projects.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Explore live demo →
+                </a>
+              </div>
             </div>
 
             <div class="showcase-grid">
@@ -665,6 +683,18 @@
               </a>
             </article>
           </div>
+
+          <p class="footnote">
+            Plan buttons open inside the
+            <a
+              class="inline-link"
+              href="https://dashboard-schmalaas-projects.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >live demo dashboard</a
+            >
+            so you can inspect sample PR trendlines before creating an account.
+          </p>
         </div>
       </section>
 
@@ -784,7 +814,7 @@
         <div class="footer-links">
           <a href="./design.html">Brand &amp; UI</a>
           <a href="https://dashboard-schmalaas-projects.vercel.app/" target="_blank" rel="noopener noreferrer">
-            Dashboard
+            Demo Dashboard
           </a>
           <a href="https://github.com/schmalaa/ds-linter" target="_blank" rel="noopener noreferrer">
             GitHub
