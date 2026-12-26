@@ -273,4 +273,73 @@ describe('Phase 3 ds-lint eval command (scoping, caching, PR comment, regression
     expect(json.upload?.uploaded).toBe(true);
     expect(json.upload?.status).toBe(201);
   });
+
+  it('automatically fetches stored Team baseline from ds-linter-cloud when --upload-url is set', async () => {
+    const repo = await createTempRepo('ds-lint-eval-cloud-baseline-');
+    await mkdir(join(repo, 'src', 'components'), { recursive: true });
+    await writeFile(
+      join(repo, 'package.json'),
+      JSON.stringify({ name: '@acme/team-ui', version: '1.0.0' }),
+      'utf8',
+    );
+    await writeFile(
+      join(repo, 'src', 'components', 'Button.tsx'),
+      `export interface ButtonProps { variant: 'primary' | 'danger'; scale?: 's' | 'm' | 'l'; }\nexport function Button(_p: ButtonProps) { return <button />; }\n`,
+      'utf8',
+    );
+    expect((await runCliAsync(['compile'], { cwd: repo })).exitCode).toBe(0);
+
+    const requestedEndpoints: string[] = [];
+    const mockFetch: typeof fetch = async (input) => {
+      const url = String(input);
+      requestedEndpoints.push(url);
+      if (url.endsWith('/api/repos/acme%2Fteam-ui/baseline')) {
+        return new Response(
+          JSON.stringify({
+            repoId: 'acme/team-ui',
+            plan: 'team',
+            hasBaseline: true,
+            complianceScore: 97,
+            healthScore: 100,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      return new Response(JSON.stringify({ run: { id: 'run-team-1' } }), { status: 201 });
+    };
+
+    const res = await runEvalCommand({
+      cwd: repo,
+      mode: 'full',
+      dryRun: true,
+      mockMode: 'hallucinating',
+      failOnDrift: true,
+      failOnRegression: true,
+      passThreshold: 90,
+      cacheDir: '.cache-cloud-baseline',
+      postComment: false,
+      ci: true,
+      uploadUrl: 'https://dashboard.acme.dev',
+      uploadToken: 'dsl_team_token',
+      formatJson: true,
+      fetchImpl: mockFetch,
+      env: { GITHUB_REPOSITORY: 'acme/team-ui', GITHUB_HEAD_REF: 'feat/rename-prop' },
+    });
+
+    // Regression detected automatically against Cloud baseline (97) -> non-zero exit when failOnRegression=true
+    expect(res.exitCode).toBe(1);
+    expect(requestedEndpoints[0]).toBe(
+      'https://dashboard.acme.dev/api/repos/acme%2Fteam-ui/baseline',
+    );
+    expect(requestedEndpoints[1]).toBe('https://dashboard.acme.dev/api/runs');
+
+    const parsed = JSON.parse(res.stdout) as {
+      behavioral: { baselineScore: number; regressed: boolean; scoreDelta: number };
+      prCommentMarkdown: string;
+    };
+    expect(parsed.behavioral.baselineScore).toBe(97);
+    expect(parsed.behavioral.regressed).toBe(true);
+    expect(parsed.behavioral.scoreDelta).toBeLessThan(0);
+    expect(parsed.prCommentMarkdown).toContain('97% ->');
+  });
 });

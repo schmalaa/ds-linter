@@ -74,6 +74,38 @@ async function readOptionalFile(filePath: string): Promise<string | undefined> {
   }
 }
 
+async function fetchCloudBaselineScore(params: {
+  uploadUrl: string;
+  uploadToken?: string;
+  repoId: string;
+  fetchImpl: typeof fetch;
+}): Promise<number | undefined> {
+  try {
+    const baseUrl = params.uploadUrl.replace(/\/+$/, '').replace(/\/api\/runs$/, '');
+    const endpoint = `${baseUrl}/api/repos/${encodeURIComponent(params.repoId)}/baseline`;
+    const headers: Record<string, string> = { accept: 'application/json' };
+    if (params.uploadToken) {
+      headers.authorization = `Bearer ${params.uploadToken}`;
+    }
+    const res = await params.fetchImpl(endpoint, { method: 'GET', headers });
+    if (!res.ok) return undefined;
+    const data = (await res.json()) as {
+      hasBaseline?: unknown;
+      complianceScore?: unknown;
+    };
+    if (
+      data.hasBaseline === true &&
+      typeof data.complianceScore === 'number' &&
+      Number.isFinite(data.complianceScore)
+    ) {
+      return data.complianceScore;
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function runEvalCommand(options: EvalCommandOptions): Promise<CommandResult> {
   const env = options.env ?? process.env;
   const project = await loadProject(options.cwd, { configPath: options.configPath });
@@ -159,6 +191,22 @@ export async function runEvalCommand(options: EvalCommandOptions): Promise<Comma
   let behavioralReport: ScopedEvalReport | undefined;
   let behavioralSkippedReason: string | undefined;
 
+  const resolvedRepoId =
+    env.GITHUB_REPOSITORY ??
+    project.contract.designSystem.packageName ??
+    project.contract.designSystem.name;
+  const resolvedUploadToken = options.uploadToken ?? env.DS_LINT_DASHBOARD_TOKEN;
+
+  let effectiveBaselineScore = options.baselineScore;
+  if (effectiveBaselineScore === undefined && options.uploadUrl) {
+    effectiveBaselineScore = await fetchCloudBaselineScore({
+      uploadUrl: options.uploadUrl,
+      uploadToken: resolvedUploadToken,
+      repoId: resolvedRepoId,
+      fetchImpl: options.fetchImpl ?? globalThis.fetch,
+    });
+  }
+
   if (tasks.length === 0) {
     behavioralSkippedReason = 'No target components found in ComponentContract to evaluate.';
   } else if (providers.length === 0) {
@@ -175,7 +223,7 @@ export async function runEvalCommand(options: EvalCommandOptions): Promise<Comma
       cache,
       promptVersion: SCOPED_PROMPT_VERSION,
       passThreshold: options.passThreshold,
-      baselineScore: options.baselineScore,
+      baselineScore: effectiveBaselineScore,
     });
   }
 

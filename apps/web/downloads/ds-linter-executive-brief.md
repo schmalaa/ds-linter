@@ -47,15 +47,15 @@ Every screen is graded automatically from 0 to 100 by parsing the code (no AI ju
 
 Your code stays in your own CI. The GitHub Action runs inside your runner (or your self-hosted runner), and you bring your own model API keys. We only test the components a PR changes and cache results, so runs stay fast and cheap.
 
-## Pricing
+## Pricing: Start free locally, upgrade to protect every PR
 
-Design system teams are usually 2 to 8 people supporting hundreds of engineers, so we charge per repository instead of per seat.
+Design system teams are usually 2 to 8 people supporting hundreds of engineers, so we charge per repository instead of per seat. The free CLI checks static docs on one laptop; **Team Cloud** protects every pull request across your entire engineering org.
 
 | Plan | Price | What you get |
 | :--- | :--- | :--- |
-| Open Source | Free | Local CLI (`init`, `check`, `compile`, `badge`), unlimited public repos |
-| Team | $99/mo per repo | PR checks, multi-model testing, trend dashboard, suggested doc fixes |
-| Enterprise | From $499/mo | Self-hosted runners, private registries, your own model endpoints (Bedrock, Vertex, Azure) |
+| **Open Source** | **Free** | Unlimited local CLI (`init`, `check`, `compile`, `badge`), static docs-to-code checks, public OSS repos + latest 5 runs in Cloud Console (BYOK) |
+| **Team** | **$99/mo per repo** | Private repos & 12-month ROI trendlines for leadership, managed 3-model PR evals (Claude, Gemini & GPT included, zero vendor API keys), automatic `main` baseline regression gate + sticky PR comments, cross-PR Mistake Radar & 1-click `AGENTS.md` Fix PRs |
+| **Enterprise** | **From $499/mo** | Self-hosted VPC runners (code never leaves your network), custom LLM endpoints (Bedrock, Vertex, Azure), private npm registries, SSO & audit logs |
 
 ---
 
